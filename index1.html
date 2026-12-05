@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Tablero digital Altos del Raco</title>
+<script>
+  // Aplica el tema antes de pintar para evitar el destello
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+:root {
+  --bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+  --card-bg: rgba(255,255,255,.95);
+  --text: #0f172a;
+  --text-2: #475569;
+  --link: #0284c7;
+  --border: rgba(14,165,233,.15);
+  --shadow: 0 10px 40px rgba(14,165,233,.08);
+  --shadow-hover: 0 20px 60px rgba(14,165,233,.15);
+  --accent: #0369a1;
+  --accent-hover: #0284c7;
+  --tag-bg: #e0f2fe;
+  --tag-text: #0369a1;
+  --soft-bg: #f0f9ff;
+  --chip-bg: rgba(255,255,255,.9);
+  --dot: #f43f5e;
+  --warn: #d97706;
+  --today-bg: #fef3c7; --today-text: #92400e; --today-border: #fcd34d;
+  --footer-bg: rgba(14,165,233,.15);
+  --toast-bg: var(--accent); --toast-text: #fff;
+  --radius: 20px;
+}
+:root[data-theme="dark"] {
+  --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+  --card-bg: rgba(30,41,59,.95); --text: #f1f5f9; --text-2: #cbd5e1; --link: #38bdf8;
+  --border: rgba(56,189,248,.15); --shadow: 0 10px 40px rgba(0,0,0,.3); --shadow-hover: 0 20px 60px rgba(0,0,0,.5);
+  --accent: #38bdf8; --accent-hover: #7dd3fc; --tag-bg: rgba(56,189,248,.15); --tag-text: #7dd3fc;
+  --soft-bg: #1e293b; --chip-bg: rgba(255,255,255,.05); --dot: #fb7185; --warn: #fbbf24;
+  --today-bg: rgba(251,191,36,.15); --today-text: #fbbf24; --today-border: rgba(251,191,36,.3);
+  --footer-bg: rgba(15,23,42,.6); --toast-bg: #38bdf8; --toast-text: #0f172a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    --card-bg: rgba(30,41,59,.95); --text: #f1f5f9; --text-2: #cbd5e1; --link: #38bdf8;
+    --border: rgba(56,189,248,.15); --shadow: 0 10px 40px rgba(0,0,0,.3); --shadow-hover: 0 20px 60px rgba(0,0,0,.5);
+    --accent: #38bdf8; --accent-hover: #7dd3fc; --tag-bg: rgba(56,189,248,.15); --tag-text: #7dd3fc;
+    --soft-bg: #1e293b; --chip-bg: rgba(255,255,255,.05); --dot: #fb7185; --warn: #fbbf24;
+    --today-bg: rgba(251,191,36,.15); --today-text: #fbbf24; --today-border: rgba(251,191,36,.3);
+    --footer-bg: rgba(15,23,42,.6); --toast-bg: #38bdf8; --toast-text: #0f172a;
+  }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg); background-attachment: fixed;
+  color: var(--text); padding: 20px; min-height: 100vh;
+}
+.container { max-width: 1200px; margin: auto; }
+
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes dotPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(.9); } }
+@keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+
+.header {
+  background: var(--card-bg); border-radius: var(--radius);
+  padding: clamp(15px, 3vw, 25px); box-shadow: var(--shadow);
+  margin-bottom: clamp(20px, 4vw, 40px);
+  display: flex; align-items: center; gap: clamp(10px, 2vw, 20px);
+  position: relative; animation: fadeInUp .6s ease; border: 1px solid var(--border);
+}
+.header img { height: clamp(40px, 8vw, 60px); width: auto; border-radius: 15px; }
+.header-text { flex: 1; min-width: 0; padding-right: 50px; }
+.greeting { font-size: clamp(.85rem, 2.5vw, 1rem); color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+.header-text h1 { font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1.3; }
+.header-text p { margin: 5px 0 10px; color: var(--text-2); font-size: clamp(.9rem, 2.5vw, 1.1rem); }
+.tag {
+  display: inline-block; background: var(--tag-bg); color: var(--tag-text);
+  padding: 5px 14px; border-radius: 20px; font-size: clamp(.75rem, 2vw, .9rem);
+  font-weight: 600; border: 1px solid var(--border);
+}
+.theme-toggle {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--tag-bg); border: 1px solid var(--border); color: var(--accent);
+  cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+  transition: transform .3s ease;
+}
+.theme-toggle:hover { transform: rotate(180deg) scale(1.1); }
+
+h2 {
+  color: var(--accent); margin: clamp(25px, 5vw, 40px) 0 clamp(15px, 3vw, 25px);
+  font-size: clamp(1.4rem, 4vw, 1.8rem); padding: 0 5px;
+}
+.grid {
+  display: grid; gap: clamp(15px, 3vw, 25px); margin-bottom: clamp(20px, 4vw, 40px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.card {
+  background: var(--card-bg); padding: clamp(15px, 3vw, 25px); border-radius: var(--radius);
+  box-shadow: var(--shadow); border: 1px solid var(--border); color: var(--text);
+  text-decoration: none; display: block; position: relative; overflow: hidden;
+  font: inherit; text-align: left; width: 100%;
+  transition: transform .3s ease, box-shadow .3s ease; animation: fadeInUp .6s ease;
+}
+button.card { cursor: pointer; }
+.card::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  transform: scaleX(0); transition: transform .3s ease;
+}
+.card:hover { transform: translateY(-6px) scale(1.02); box-shadow: var(--shadow-hover); }
+.card:hover::before { transform: scaleX(1); }
+.card.recurrent { background: var(--soft-bg); border-left: 4px solid var(--accent); }
+.card.reminder { background: var(--soft-bg); border-left: 4px solid #f59e0b; }
+.card.reminder h3 { color: var(--warn); }
+.card h3 { margin-bottom: 10px; font-size: clamp(1rem, 3vw, 1.2rem); color: var(--accent); }
+.card p { font-size: clamp(.85rem, 2.5vw, .95rem); color: var(--link); line-height: 1.5; font-weight: 500; }
+.card-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.meta-tag { font-size: .75rem; background: var(--tag-bg); color: var(--tag-text); padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.next-meeting {
+  margin: 10px 0; font-size: clamp(.8rem, 2.5vw, .9rem); color: var(--link);
+  font-weight: 700; padding: 8px 12px; background: var(--tag-bg); border-radius: 10px; display: inline-block;
+}
+.link-btn {
+  background: none; border: none; font: inherit; font-size: .85rem; font-weight: 600;
+  color: var(--link); text-decoration: underline; cursor: pointer; margin-top: 8px; display: block;
+}
+.service-date { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text-2); font-weight: 600; }
+.service-badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.service-badge {
+  background: var(--tag-bg); color: var(--tag-text); padding: 8px 14px; border-radius: 12px;
+  font-size: .9rem; font-weight: 600; border: 1px solid var(--border);
+}
+.service-badge.today { background: var(--today-bg); color: var(--today-text); border-color: var(--today-border); animation: pulse 2s infinite; }
+
+.events { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px 15px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.event-chip {
+  flex: 0 0 auto; background: var(--chip-bg); padding: 12px 16px; border-radius: 15px;
+  display: flex; align-items: flex-start; gap: 10px; min-width: 220px; max-width: 320px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); scroll-snap-align: start;
+}
+.dot { width: 10px; height: 10px; margin-top: 5px; background: var(--dot); border-radius: 50%; flex-shrink: 0; animation: dotPulse 2s ease-in-out infinite; }
+.chip-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.chip-content strong { font-size: .9rem; line-height: 1.3; }
+.chip-content span, .chip-place { font-size: .8rem; color: var(--text-2); }
+.chip-countdown { font-size: .75rem; color: var(--accent); font-weight: 700; margin-top: 2px; }
+.events-hint { text-align: center; color: var(--text-2); font-size: .85rem; margin-bottom: 20px; }
+.events-hint svg { animation: nudge 2s ease-in-out infinite; vertical-align: middle; margin-right: 5px; }
+.empty { color: var(--text-2); padding: 10px 5px; }
+
+footer {
+  text-align: center; margin-top: clamp(40px, 6vw, 60px); padding: 25px 20px;
+  font-size: clamp(.75rem, 2vw, .9rem); color: var(--text-2);
+  background: var(--footer-bg); border-radius: var(--radius); border: 1px solid var(--border);
+}
+.footer-content { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+.footer-tools-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--accent);
+  color: #fff; text-decoration: none; border-radius: 15px; font-weight: 600; font-size: .85rem;
+}
+:root[data-theme="dark"] .footer-tools-link { color: #0f172a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer-tools-link { color: #0f172a; } }
+.footer-tools-link:hover { background: var(--accent-hover); }
+
+dialog {
+  margin: auto; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card-bg); color: var(--text); padding: clamp(20px, 4vw, 30px);
+  width: min(450px, 92%); box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+dialog::backdrop { background: rgba(15,23,42,.6); backdrop-filter: blur(6px); }
+dialog h3 { color: var(--accent); margin-bottom: 12px; }
+dialog p { margin-bottom: 6px; word-break: break-word; }
+dialog a { color: var(--accent); font-weight: 600; }
+.close-btn {
+  float: right; background: none; border: none; font-size: 1.8rem; line-height: 1;
+  color: var(--text-2); cursor: pointer; padding: 4px 8px; border-radius: 8px;
+}
+.close-btn:hover { background: var(--tag-bg); color: var(--accent); }
+.copy-btn {
+  margin: 20px auto 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 180px; padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #fff; font-weight: 600; font-size: .95rem;
+}
+:root[data-theme="dark"] .copy-btn { color: #0f172a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .copy-btn { color: #0f172a; } }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--toast-bg); color: var(--toast-text); padding: 12px 24px; border-radius: 25px;
+  z-index: 10001; font-size: .9rem; opacity: 0; pointer-events: none; transition: all .3s ease;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#backToTop {
+  position: fixed; bottom: 20px; right: 20px; width: 48px; height: 48px; border: none; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #fff; font-size: 1.3rem;
+  cursor: pointer; opacity: 0; visibility: hidden; transition: all .3s ease; z-index: 999;
+}
+#backToTop.show { opacity: 1; visibility: visible; }
+@media (min-width: 768px) { #backToTop { display: none; } }
+
+@media (max-width: 768px) {
+  .header { flex-direction: column; text-align: center; padding: 50px 15px 20px; }
+  .header-text { padding-right: 0; width: 100%; }
+}
+@media (max-width: 480px) { body { padding: 15px 10px; } .event-chip { min-width: 200px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
+    <img src="general/logo.jpeg" alt="Logo del Tablero Digital Altos del Raco">
+    <div class="header-text">
+      <div class="greeting" id="greeting"></div>
+      <h1>Tablero digital Altos del Raco</h1>
+      <p>Bienvenidos al tablero digital de Altos del Raco</p>
+      <span class="tag" id="updatedTag"></span>
+    </div>
+  </header>
+
+  <div class="grid" id="serviceReminder" hidden></div>
+
+  <h2>📅 Próximos Eventos</h2>
+  <div class="events" id="events" tabindex="0" aria-label="Lista de próximos eventos"></div>
+  <div class="events-hint" id="eventsHint">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Desliza para ver más eventos
+  </div>
+
+  <h2 id="filesTitle">📁 Archivos del mes</h2>
+  <div class="grid" id="monthlyFiles"></div>
+
+  <h2>📹 Reuniones Zoom</h2>
+  <div class="grid">
+    <div class="card recurrent">
+      <h3>🔗 Reuniones por Zoom</h3>
+      <p id="meetingSchedule"></p>
+      <div class="next-meeting" id="nextMeeting">Cargando...</div>
+      <a id="zoomJoin" class="link-btn" target="_blank" rel="noopener">Unirse a la reunión</a>
+      <button class="link-btn" id="openZoom" type="button">Ver ID y código de acceso</button>
+    </div>
+  </div>
+
+  <h2>📚 Archivos Generales</h2>
+  <div class="grid" id="generalFiles">
+    <button class="card" id="openTransfer" type="button">
+      <h3>💳 Datos de transferencia</h3>
+      <p>Cuenta bancaria · Copiar fácilmente</p>
+      <div class="card-meta"><span class="meta-tag">💰 Donaciones</span></div>
+    </button>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div>© Altos del Raco – Tablero digital actualizado.</div>
+      <a href="herramientas.html" class="footer-tools-link"><span aria-hidden="true">🔧</span> Herramientas Congregación</a>
+    </div>
+  </footer>
+</div>
+
+<button id="backToTop" aria-label="Volver al inicio">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="transferDialog" aria-labelledby="transferTitle">
+  <button class="close-btn" data-close aria-label="Cerrar">&times;</button>
+  <h3 id="transferTitle">Datos de Transferencia</h3>
+  <div id="transferBody"></div>
+  <button class="copy-btn" id="copyTransfer" type="button">📋 Copiar datos</button>
+</dialog>
+
+<dialog id="zoomDialog" aria-labelledby="zoomTitle">
+  <button class="close-btn" data-close aria-label="Cerrar">&times;</button>
+  <h3 id="zoomTitle">Datos Acceso Zoom</h3>
+  <div id="zoomBody"></div>
+  <button class="copy-btn" id="copyZoom" type="button">📋 Copiar todo</button>
+</dialog>
+
+<script>
+// ============================================================
+// CONFIG: lo único que normalmente hay que editar cada mes
+// ============================================================
+const CONFIG = {
+  updated: '2026-12-05',
+  month: 'Diciembre',
+
+  // Avance del grupo de hospitalidad por semana (el código original avanzaba 2).
+  // Cambia a 2 si ese era el comportamiento deseado.
+  hospitalityStep: 1,
+  groups: 5,
+
+  // Fechas base para rotación de grupos (martes = limpieza, sábado = hospitalidad)
+  baseCleaning:    { date: '2026-02-24', group: 3 },
+  baseHospitality: { date: '2026-02-21', group: 2 },
+
+  // Reuniones semanales (day: 0=dom ... 6=sáb). "durationMin" = cuánto se considera "en curso"
+  meetings: [
+    { day: 2, hour: 20, minute: 0, durationMin: 120 },
+    { day: 6, hour: 18, minute: 0, durationMin: 120 }
+  ],
+
+  zoom: { url: 'https://jworg.zoom.us/j/83830674412', id: '838 3067 4412', code: '306868' },
+
+  bank: {
+    'Banco': 'Banco de Chile',
+    'Tipo de cuenta': 'Cuenta Vista',
+    'Número de cuenta': '75225240',
+    'RUT': '9.372.286-8',
+    'Nombre': 'Jorge Barrera',
+    'Correo': 'cuentas.altosdelraco@gmail.com'
+  },
+
+  // Eventos: los vencidos se ocultan solos. "end" es opcional.
+  events: [
+    { date: '2026-12-29', end: '2027-01-03', title: 'Visita a la congregación del superintendente de circuito',
+      label: 'mar, 29 de dic de 2026 – dom, 3 de ene de 2027', place: 'Altos del Raco - Puente Alto' },
+    { date: '2027-02-13', title: 'Asamblea de circuito con el superintendente de circuito',
+      label: 'sáb, 13 de feb de 2027 · Todo el día', place: 'Puente Alto' },
+    { date: '2027-03-22', title: 'Conmemoración', label: 'lun, 22 de mar de 2027 · Todo el día' }
+  ],
+
+  monthlyFiles: [
+    { href: 'programas/VMC_2026.pdf', icon: '🗓️', title: 'Programa reunión (VMC)', desc: 'Calendario · PDF', year: '2026' },
+    { href: 'programas/Programa_predicacion_2026.pdf', icon: '🗓️', title: 'Programa de predicación', desc: 'Fechas y territorios · PDF', year: '2026' },
+    { href: 'programas/Privilegios_2026.pdf', icon: '🎤', title: 'Privilegios', desc: 'Audio · Video · Micrófonos · PDF', year: '2026' },
+    { href: 'programas/discursos_2026.pdf', icon: '📢', title: 'Programa discursos', desc: 'Calendario de discursos · PDF', year: '2026' }
+  ],
+
+  generalFiles: [
+    { href: 'general/Puntos_predicacion_publica.pdf', icon: '💬', title: 'Puntos para la Predicación Pública', desc: 'Documento · PDF' },
+    { href: 'general/MAPA_ADR_2025_2.pdf', icon: '🗺️', title: 'Mapa ADR', desc: 'Documento · PDF' },
+    { href: 'general/grupos_predicacion.pdf', icon: '👥', title: 'Grupos de Predicación', desc: 'Documento · PDF' }
+  ]
+};
+
+// ============================================================
+// Utilidades
+// ============================================================
+const $ = id => document.getElementById(id);
+const LOCALE = 'es-CL';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const mod = (n, m) => ((n % m) + m) % m;
+
+// Fecha local (evita el desfase UTC de new Date('YYYY-MM-DD'))
+function parseLocalDate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+// Índice de día independiente del horario de verano
+function dayIndex(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const fmtDate = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const fmtLong = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
+const fmtShort = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+// ============================================================
+// Tema
+// ============================================================
+const root = document.documentElement;
+const themeBtn = $('themeToggle');
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function isDark() {
+  const t = root.dataset.theme;
+  return t ? t === 'dark' : darkQuery.matches;
+}
+function paintThemeIcon() { themeBtn.textContent = isDark() ? '☀️' : '🌙'; }
+themeBtn.addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch (e) {}
+  paintThemeIcon();
+});
+darkQuery.addEventListener?.('change', paintThemeIcon);
+
+// ============================================================
+// Reuniones: una sola fuente de verdad
+// ============================================================
+// Devuelve la próxima reunión que aún no ha terminado.
+function getNextMeeting(now = new Date()) {
+  let best = null;
+  for (let offset = 0; offset < 8; offset++) {
+    const day = startOfDay(now);
+    day.setDate(day.getDate() + offset);
+    for (const m of CONFIG.meetings) {
+      if (day.getDay() !== m.day) continue;
+      const start = new Date(day); start.setHours(m.hour, m.minute, 0, 0);
+      const end = new Date(start.getTime() + m.durationMin * 60000);
+      if (end > now && (!best || start < best.start)) {
+        best = { day, start, end, dow: m.day, hour: m.hour, minute: m.minute, isToday: offset === 0 };
+      }
+    }
+    if (best) break;
+  }
+  return best;
+}
+
+// Limpieza: 2 reuniones por semana. Cuenta reuniones desde la base (martes).
+function cleaningGroup(date) {
+  const base = parseLocalDate(CONFIG.baseCleaning.date);
+  const isSat = date.getDay() === 6;
+  const weeks = Math.round((dayIndex(date) - (isSat ? 4 : 0) - dayIndex(base)) / 7);
+  const meetings = weeks * 2 + (isSat ? 1 : 0);
+  return mod(CONFIG.baseCleaning.group - 1 + meetings, CONFIG.groups) + 1;
+}
+// Hospitalidad: solo sábados
+function hospitalityGroup(date) {
+  const base = parseLocalDate(CONFIG.baseHospitality.date);
+  const weeks = Math.round((dayIndex(date) - dayIndex(base)) / 7);
+  return mod(CONFIG.baseHospitality.group - 1 + weeks * CONFIG.hospitalityStep, CONFIG.groups) + 1;
+}
+
+// ============================================================
+// Render
+// ============================================================
+function renderGreeting() {
+  const h = new Date().getHours();
+  $('greeting').textContent =
+    h >= 6 && h < 12 ? 'Buenos días, hermanos 👋' :
+    h >= 12 && h < 19 ? 'Buenas tardes, hermanos 🌤️' : 'Buenas noches, hermanos 🌙';
+}
+
+function renderStatic() {
+  $('updatedTag').textContent = '📅 Actualizado ' + fmtShort.format(parseLocalDate(CONFIG.updated)).replace(/\//g, '-');
+  $('filesTitle').textContent = `📁 Archivos de ${CONFIG.month}`;
+
+  $('monthlyFiles').innerHTML = CONFIG.monthlyFiles.map(f => `
+    <a href="${esc(f.href)}" target="_blank" rel="noopener" class="card">
+      <h3>${f.icon} ${esc(f.title)}</h3><p>${esc(f.desc)}</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 ${esc(f.year)}</span></div>
+    </a>`).join('');
+
+  $('generalFiles').insertAdjacentHTML('afterbegin', CONFIG.generalFiles.map(f => `
+    <a href="${esc(f.href)}" target="_blank" rel="noopener" class="card">
+      <h3>${f.icon} ${esc(f.title)}</h3><p>${esc(f.desc)}</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
+    </a>`).join(''));
+
+  const dayNames = d => cap(new Intl.DateTimeFormat(LOCALE, { weekday: 'long' }).format(new Date(2026, 0, 4 + d)));
+  $('meetingSchedule').textContent = CONFIG.meetings
+    .map(m => `${dayNames(m.day)} ${String(m.hour).padStart(2, '0')}:${String(m.minute).padStart(2, '0')}`).join(' · ');
+
+  $('zoomJoin').href = CONFIG.zoom.url;
+  $('zoomBody').innerHTML = `
+    <p><strong>Enlace:</strong> <a href="${esc(CONFIG.zoom.url)}" target="_blank" rel="noopener">${esc(CONFIG.zoom.url.replace('https://', ''))}</a></p>
+    <p><strong>ID de reunión:</strong> ${esc(CONFIG.zoom.id)}</p>
+    <p><strong>Código de acceso:</strong> ${esc(CONFIG.zoom.code)}</p>`;
+  $('transferBody').innerHTML = Object.entries(CONFIG.bank)
+    .map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('');
+}
+
+function countdownText(start, end, today) {
+  if (end && today > end) return null;                           // vencido
+  if (end && today >= start) return ['🔥 ¡En curso!', true];
+  const days = Math.round((startOfDay(start) - today) / 86400000);
+  if (days === 0) return ['🔥 ¡HOY!', true];
+  if (days === 1) return ['⏰ Mañana', false];
+  if (days <= 7) return [`📅 En ${days} días`, false];
+  if (days <= 30) { const w = Math.floor(days / 7); return [`📅 En ${w} semana${w > 1 ? 's' : ''}`, false]; }
+  const mo = Math.max(1, Math.round(days / 30.44));
+  return [`📅 En ${mo} mes${mo > 1 ? 'es' : ''}`, false];
+}
+
+function renderEvents() {
+  const today = startOfDay(new Date());
+  const items = CONFIG.events
+    .map(e => ({ e, start: parseLocalDate(e.date), end: e.end ? parseLocalDate(e.end) : null }))
+    .map(x => ({ ...x, cd: countdownText(x.start, x.end || x.start, today) }))
+    .filter(x => x.cd)
+    .sort((a, b) => a.start - b.start);
+
+  $('events').innerHTML = items.length ? items.map(({ e, cd }) => `
+    <div class="event-chip">
+      <div class="dot" aria-hidden="true"></div>
+      <div class="chip-content">
+        <strong>${esc(e.title)}</strong>
+        <span>${esc(e.label)}</span>
+        ${e.place ? `<div class="chip-place">📍 ${esc(e.place)}</div>` : ''}
+        <div class="chip-countdown"${cd[1] ? ' style="color:var(--dot)"' : ''}>${cd[0]}</div>
+      </div>
+    </div>`).join('') : '<p class="empty">No hay eventos próximos por ahora.</p>';
+  $('eventsHint').hidden = items.length < 2;
+}
+
+function renderMeetings() {
+  const next = getNextMeeting();
+  const box = $('serviceReminder');
+  if (!next) { box.hidden = true; $('nextMeeting').textContent = '📅 Sin reuniones programadas'; return; }
+
+  const time = `${String(next.hour).padStart(2, '0')}:${String(next.minute).padStart(2, '0')}`;
+  $('nextMeeting').textContent = next.isToday
+    ? `📅 Próxima reunión: Hoy a las ${time}`
+    : `📅 Próxima reunión: ${cap(fmtLong.format(next.day))} a las ${time}`;
+
+  const isSat = next.dow === 6;
+  const todayCls = next.isToday ? ' today' : '';
+  box.innerHTML = `
+    <div class="card reminder">
+      <h3>📋 Próximo servicio</h3>
+      <div class="service-date">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>${esc(cap(fmtDate.format(next.day)))}${next.isToday ? ' <strong style="color:var(--warn)">(HOY)</strong>' : ''}</span>
+      </div>
+      <div class="service-badges">
+        <div class="service-badge${todayCls}">🧹 Limpieza: Grupo ${cleaningGroup(next.day)}</div>
+        ${isSat ? `<div class="service-badge${todayCls}">🤝 Hospitalidad: Grupo ${hospitalityGroup(next.day)}</div>` : ''}
+      </div>
+    </div>`;
+  box.hidden = false;
+}
+
+function refresh() { renderGreeting(); renderEvents(); renderMeetings(); }
+
+// ============================================================
+// Modales (<dialog>) y copiar
+// ============================================================
+const toastEl = $('toast');
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+function bindDialog(openBtnId, dialogId) {
+  const dlg = $(dialogId);
+  const opener = $(openBtnId);
+  opener.addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });       // clic en el fondo
+  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => opener.focus());
+}
+bindDialog('openTransfer', 'transferDialog');
+bindDialog('openZoom', 'zoomDialog');
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) {}
+  // Fallback para contextos no seguros o navegadores antiguos
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
+function bindCopy(btnId, getText, okMsg) {
+  const btn = $(btnId);
+  const original = btn.innerHTML;
+  btn.addEventListener('click', async () => {
+    const ok = await copyText(getText());
+    btn.innerHTML = ok ? '✅ ¡Copiado!' : '⚠️ Error';
+    showToast(ok ? okMsg : '⚠️ No se pudo copiar');
+    setTimeout(() => { btn.innerHTML = original; }, 2000);
+  });
+}
+bindCopy('copyTransfer',
+  () => Object.entries(CONFIG.bank).map(([k, v]) => `${k}: ${v}`).join('\n'),
+  '✅ Datos de transferencia copiados');
+bindCopy('copyZoom',
+  () => `Enlace: ${CONFIG.zoom.url}\nID de reunión: ${CONFIG.zoom.id}\nCódigo de acceso: ${CONFIG.zoom.code}`,
+  '✅ Datos de Zoom copiados');
+
+// ============================================================
+// Volver arriba
+// ============================================================
+const topBtn = $('backToTop');
+window.addEventListener('scroll', () => topBtn.classList.toggle('show', window.scrollY > 300), { passive: true });
+topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ============================================================
+// Inicio
+// ============================================================
+paintThemeIcon();
+renderStatic();
+refresh();
+setInterval(refresh, 5 * 60 * 1000);                                   // por si la pestaña queda abierta
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>
