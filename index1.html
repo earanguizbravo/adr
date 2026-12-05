@@ -12,6 +12,10 @@
     var t = null;
     try { t = localStorage.getItem('theme'); } catch (e) {}
     if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    try {
+      var f = localStorage.getItem('fs');
+      if (f !== null) document.documentElement.style.setProperty('--fs', [1, 1.15, 1.3, 1.5][+f] || 1);
+    } catch (e) {}
   })();
 </script>
 <style>
@@ -58,6 +62,7 @@
   }
 }
 
+html { font-size: calc(100% * var(--fs, 1)); }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -79,7 +84,7 @@ body {
   position: relative; animation: fadeInUp .6s ease; border: 1px solid var(--border);
 }
 .header img { height: clamp(40px, 8vw, 60px); width: auto; border-radius: 15px; }
-.header-text { flex: 1; min-width: 0; padding-right: 50px; }
+.header-text { flex: 1; min-width: 0; padding-right: 160px; }
 .greeting { font-size: clamp(.85rem, 2.5vw, 1rem); color: var(--accent); font-weight: 600; margin-bottom: 4px; }
 .header-text h1 { font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1.3; }
 .header-text p { margin: 5px 0 10px; color: var(--text-2); font-size: clamp(.9rem, 2.5vw, 1.1rem); }
@@ -88,13 +93,37 @@ body {
   padding: 5px 14px; border-radius: 20px; font-size: clamp(.75rem, 2vw, .9rem);
   font-weight: 600; border: 1px solid var(--border);
 }
-.theme-toggle {
-  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+.header-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+.tool-btn {
+  min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px;
   background: var(--tag-bg); border: 1px solid var(--border); color: var(--accent);
-  cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
-  transition: transform .3s ease;
+  cursor: pointer; font: inherit; font-size: 1rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; transition: transform .3s ease;
 }
-.theme-toggle:hover { transform: rotate(180deg) scale(1.1); }
+.tool-btn:disabled { opacity: .4; cursor: default; }
+#themeToggle { font-size: 1.2rem; }
+#themeToggle:hover { transform: rotate(180deg) scale(1.1); }
+
+.hero {
+  background: linear-gradient(135deg, #0369a1, #075985); color: #fff;
+  border-radius: var(--radius); padding: clamp(20px, 4vw, 32px);
+  margin-bottom: clamp(20px, 4vw, 40px); box-shadow: var(--shadow-hover); animation: fadeInUp .6s ease;
+}
+.hero.live { background: linear-gradient(135deg, #047857, #065f46); }
+.hero-label { font-size: .9rem; font-weight: 700; opacity: .9; letter-spacing: .03em; text-transform: uppercase; }
+.hero-title { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 800; line-height: 1.15; margin: 6px 0; }
+.hero-sub { font-size: clamp(1rem, 3vw, 1.2rem); opacity: .95; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.hero-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 12px 22px; border-radius: 14px; font: inherit; font-weight: 700; font-size: 1rem;
+  color: #fff; background: transparent; border: 2px solid rgba(255,255,255,.7); text-decoration: none; cursor: pointer;
+}
+.hero-btn:hover { background: rgba(255,255,255,.15); }
+.hero-btn.primary { background: #fff; color: #0f172a; border-color: #fff; font-size: 1.15rem; padding: 14px 28px; }
+.hero-btn.primary:hover { background: #e0f2fe; }
+.hero :focus-visible { outline-color: #fff; }
+.chip-content .link-btn { align-self: flex-start; margin-top: 4px; font-size: .78rem; }
 
 h2 {
   color: var(--accent); margin: clamp(25px, 5vw, 40px) 0 clamp(15px, 3vw, 25px);
@@ -212,7 +241,11 @@ dialog a { color: var(--accent); font-weight: 600; }
 <body>
 <div class="container">
   <header class="header">
-    <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
+    <div class="header-tools">
+      <button class="tool-btn" id="fontDown" type="button" aria-label="Reducir tamaño de letra" title="Letra más pequeña">A−</button>
+      <button class="tool-btn" id="fontUp" type="button" aria-label="Aumentar tamaño de letra" title="Letra más grande">A+</button>
+      <button class="tool-btn" id="themeToggle" type="button" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
+    </div>
     <img src="general/logo.jpeg" alt="Logo del Tablero Digital Altos del Raco">
     <div class="header-text">
       <div class="greeting" id="greeting"></div>
@@ -221,6 +254,8 @@ dialog a { color: var(--accent); font-weight: 600; }
       <span class="tag" id="updatedTag"></span>
     </div>
   </header>
+
+  <section class="hero" id="now" aria-live="polite" hidden></section>
 
   <h2>📅 Próximos Eventos</h2>
   <div class="events" id="events" tabindex="0" aria-label="Lista de próximos eventos"></div>
@@ -284,6 +319,9 @@ dialog a { color: var(--accent); font-weight: 600; }
 const CONFIG = {
   updated: '2026-12-05',
   month: 'Diciembre',
+
+  // Minutos antes de la reunión en que aparece el botón "Unirse ahora"
+  joinWindowMin: 30,
 
   // Reuniones semanales (day: 0=dom ... 6=sáb). "durationMin" = cuánto se considera "en curso"
   meetings: [
@@ -365,6 +403,20 @@ themeBtn.addEventListener('click', () => {
   paintThemeIcon();
 });
 darkQuery.addEventListener?.('change', paintThemeIcon);
+
+// Tamaño de letra (4 niveles, se recuerda en el dispositivo)
+const FS = [1, 1.15, 1.3, 1.5];
+let fsI = 0;
+try { fsI = +(localStorage.getItem('fs') || 0) || 0; } catch (e) {}
+function applyFs(i) {
+  fsI = Math.max(0, Math.min(FS.length - 1, i));
+  root.style.setProperty('--fs', FS[fsI]);
+  $('fontDown').disabled = fsI === 0;
+  $('fontUp').disabled = fsI === FS.length - 1;
+  try { localStorage.setItem('fs', fsI); } catch (e) {}
+}
+$('fontDown').addEventListener('click', () => applyFs(fsI - 1));
+$('fontUp').addEventListener('click', () => applyFs(fsI + 1));
 
 // ============================================================
 // Reuniones: una sola fuente de verdad
@@ -455,6 +507,7 @@ function renderEvents() {
         <span>${esc(e.label)}</span>
         ${e.place ? `<div class="chip-place">📍 ${esc(e.place)}</div>` : ''}
         <div class="chip-countdown"${cd[1] ? ' style="color:var(--dot)"' : ''}>${cd[0]}</div>
+        <button class="link-btn" type="button" data-ics="${CONFIG.events.indexOf(e)}">📆 Agregar al calendario</button>
       </div>
     </div>`).join('') : '<p class="empty">No hay eventos próximos por ahora.</p>';
   $('eventsHint').hidden = items.length < 2;
@@ -469,7 +522,43 @@ function renderMeetings() {
     : `📅 Próxima reunión: ${cap(fmtLong.format(next.day))} a las ${time}`;
 }
 
-function refresh() { renderGreeting(); renderEvents(); renderMeetings(); }
+// Tarjeta principal: cambia según la hora
+function renderNow() {
+  const el = $('now'), next = getNextMeeting();
+  if (!next) { el.hidden = true; return; }
+  const now = new Date();
+  const mins = Math.ceil((next.start - now) / 60000);
+  const live = mins <= CONFIG.joinWindowMin;
+  const time = `${String(next.hour).padStart(2, '0')}:${String(next.minute).padStart(2, '0')}`;
+  const dayName = cap(new Intl.DateTimeFormat(LOCALE, { weekday: 'long' }).format(next.day));
+  const when = next.isToday ? `Hoy · ${time}` : `${cap(fmtLong.format(next.day))} · ${time}`;
+
+  let label, big, sub;
+  if (mins <= 0) { label = '🔴 En curso ahora'; big = `Reunión del ${dayName.toLowerCase()}`; sub = `Comenzó a las ${time}`; }
+  else if (live) { label = '⏰ Comienza pronto'; big = `En ${mins} min`; sub = when; }
+  else {
+    label = '📅 Próxima reunión'; big = when;
+    const days = Math.round((startOfDay(next.start) - startOfDay(now)) / 86400000);
+    sub = mins < 60 ? `Faltan ${mins} min`
+        : days === 0 ? `Faltan ${Math.floor(mins / 60)} h ${mins % 60} min`
+        : days === 1 ? 'Mañana' : `En ${days} días`;
+  }
+
+  const prog = CONFIG.monthlyFiles[0];   // acceso rápido al primer archivo del mes
+  el.className = 'hero' + (live ? ' live' : '');
+  el.innerHTML = `
+    <div class="hero-label">${label}</div>
+    <div class="hero-title">${esc(big)}</div>
+    <div class="hero-sub">${esc(sub)}</div>
+    <div class="hero-actions">
+      ${live ? `<a class="hero-btn primary" href="${esc(CONFIG.zoom.url)}" target="_blank" rel="noopener">🎥 Unirse ahora</a>` : ''}
+      <button class="hero-btn" type="button" data-zoom>🔑 ID y código</button>
+      ${!live && prog ? `<a class="hero-btn" href="${esc(prog.href)}" target="_blank" rel="noopener">${prog.icon} ${esc(prog.title)}</a>` : ''}
+    </div>`;
+  el.hidden = false;
+}
+
+function refresh() { renderGreeting(); renderEvents(); renderMeetings(); renderNow(); }
 
 // ============================================================
 // Modales (<dialog>) y copiar
@@ -486,13 +575,44 @@ function showToast(msg) {
 function bindDialog(openBtnId, dialogId) {
   const dlg = $(dialogId);
   const opener = $(openBtnId);
-  opener.addEventListener('click', () => dlg.showModal());
+  opener.addEventListener('click', () => { dlg._from = null; dlg.showModal(); });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });       // clic en el fondo
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => opener.focus());
+  dlg.addEventListener('close', () => { const f = dlg._from; (f && f.isConnected ? f : opener).focus({ preventScroll: true }); });
 }
 bindDialog('openTransfer', 'transferDialog');
 bindDialog('openZoom', 'zoomDialog');
+
+// Abrir el modal de Zoom desde la tarjeta principal
+$('now').addEventListener('click', e => {
+  const b = e.target.closest('[data-zoom]');
+  if (b) { const dlg = $('zoomDialog'); dlg._from = b; dlg.showModal(); }
+});
+
+// Agregar evento al calendario (.ics)
+const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+function downloadICS(ev) {
+  const start = parseLocalDate(ev.date);
+  const endEx = parseLocalDate(ev.end || ev.date); endEx.setDate(endEx.getDate() + 1);   // fin exclusivo
+  const t = x => String(x).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
+  const hash = Math.abs([...ev.title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0));
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altos del Raco//Tablero//ES', 'BEGIN:VEVENT',
+    `UID:${ev.date}-${hash}@altosdelraco`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
+    `DTSTART;VALUE=DATE:${ymd(start)}`, `DTEND;VALUE=DATE:${ymd(endEx)}`, `SUMMARY:${t(ev.title)}`];
+  if (ev.place) lines.push(`LOCATION:${t(ev.place)}`);
+  lines.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Recordatorio', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'evento-' + ev.date + '.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('📆 Evento listo para tu calendario');
+}
+$('events').addEventListener('click', e => {
+  const b = e.target.closest('[data-ics]');
+  if (b) downloadICS(CONFIG.events[+b.dataset.ics]);
+});
 
 async function copyText(text) {
   try {
@@ -536,9 +656,11 @@ topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 // Inicio
 // ============================================================
 paintThemeIcon();
+applyFs(fsI);
 renderStatic();
 refresh();
-setInterval(refresh, 5 * 60 * 1000);                                   // por si la pestaña queda abierta
+setInterval(refresh, 5 * 60 * 1000);
+setInterval(renderNow, 30 * 1000);   // la tarjeta principal se actualiza más seguido                                   // por si la pestaña queda abierta
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
 </body>
