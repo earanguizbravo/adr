@@ -120,8 +120,6 @@ button.card { cursor: pointer; }
 .card:hover { transform: translateY(-6px) scale(1.02); box-shadow: var(--shadow-hover); }
 .card:hover::before { transform: scaleX(1); }
 .card.recurrent { background: var(--soft-bg); border-left: 4px solid var(--accent); }
-.card.reminder { background: var(--soft-bg); border-left: 4px solid #f59e0b; }
-.card.reminder h3 { color: var(--warn); }
 .card h3 { margin-bottom: 10px; font-size: clamp(1rem, 3vw, 1.2rem); color: var(--accent); }
 .card p { font-size: clamp(.85rem, 2.5vw, .95rem); color: var(--link); line-height: 1.5; font-weight: 500; }
 .card-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -134,13 +132,6 @@ button.card { cursor: pointer; }
   background: none; border: none; font: inherit; font-size: .85rem; font-weight: 600;
   color: var(--link); text-decoration: underline; cursor: pointer; margin-top: 8px; display: block;
 }
-.service-date { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text-2); font-weight: 600; }
-.service-badges { display: flex; flex-wrap: wrap; gap: 10px; }
-.service-badge {
-  background: var(--tag-bg); color: var(--tag-text); padding: 8px 14px; border-radius: 12px;
-  font-size: .9rem; font-weight: 600; border: 1px solid var(--border);
-}
-.service-badge.today { background: var(--today-bg); color: var(--today-text); border-color: var(--today-border); animation: pulse 2s infinite; }
 
 .events { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px 15px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 .event-chip {
@@ -231,8 +222,6 @@ dialog a { color: var(--accent); font-weight: 600; }
     </div>
   </header>
 
-  <div class="grid" id="serviceReminder" hidden></div>
-
   <h2>📅 Próximos Eventos</h2>
   <div class="events" id="events" tabindex="0" aria-label="Lista de próximos eventos"></div>
   <div class="events-hint" id="eventsHint">
@@ -296,15 +285,6 @@ const CONFIG = {
   updated: '2026-12-05',
   month: 'Diciembre',
 
-  // Avance del grupo de hospitalidad por semana (el código original avanzaba 2).
-  // Cambia a 2 si ese era el comportamiento deseado.
-  hospitalityStep: 1,
-  groups: 5,
-
-  // Fechas base para rotación de grupos (martes = limpieza, sábado = hospitalidad)
-  baseCleaning:    { date: '2026-02-24', group: 3 },
-  baseHospitality: { date: '2026-02-21', group: 2 },
-
   // Reuniones semanales (day: 0=dom ... 6=sáb). "durationMin" = cuánto se considera "en curso"
   meetings: [
     { day: 2, hour: 20, minute: 0, durationMin: 120 },
@@ -363,7 +343,6 @@ function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x
 function dayIndex(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-const fmtDate = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const fmtLong = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
 const fmtShort = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -407,21 +386,6 @@ function getNextMeeting(now = new Date()) {
     if (best) break;
   }
   return best;
-}
-
-// Limpieza: 2 reuniones por semana. Cuenta reuniones desde la base (martes).
-function cleaningGroup(date) {
-  const base = parseLocalDate(CONFIG.baseCleaning.date);
-  const isSat = date.getDay() === 6;
-  const weeks = Math.round((dayIndex(date) - (isSat ? 4 : 0) - dayIndex(base)) / 7);
-  const meetings = weeks * 2 + (isSat ? 1 : 0);
-  return mod(CONFIG.baseCleaning.group - 1 + meetings, CONFIG.groups) + 1;
-}
-// Hospitalidad: solo sábados
-function hospitalityGroup(date) {
-  const base = parseLocalDate(CONFIG.baseHospitality.date);
-  const weeks = Math.round((dayIndex(date) - dayIndex(base)) / 7);
-  return mod(CONFIG.baseHospitality.group - 1 + weeks * CONFIG.hospitalityStep, CONFIG.groups) + 1;
 }
 
 // ============================================================
@@ -498,29 +462,11 @@ function renderEvents() {
 
 function renderMeetings() {
   const next = getNextMeeting();
-  const box = $('serviceReminder');
-  if (!next) { box.hidden = true; $('nextMeeting').textContent = '📅 Sin reuniones programadas'; return; }
-
+  if (!next) { $('nextMeeting').textContent = '📅 Sin reuniones programadas'; return; }
   const time = `${String(next.hour).padStart(2, '0')}:${String(next.minute).padStart(2, '0')}`;
   $('nextMeeting').textContent = next.isToday
     ? `📅 Próxima reunión: Hoy a las ${time}`
     : `📅 Próxima reunión: ${cap(fmtLong.format(next.day))} a las ${time}`;
-
-  const isSat = next.dow === 6;
-  const todayCls = next.isToday ? ' today' : '';
-  box.innerHTML = `
-    <div class="card reminder">
-      <h3>📋 Próximo servicio</h3>
-      <div class="service-date">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        <span>${esc(cap(fmtDate.format(next.day)))}${next.isToday ? ' <strong style="color:var(--warn)">(HOY)</strong>' : ''}</span>
-      </div>
-      <div class="service-badges">
-        <div class="service-badge${todayCls}">🧹 Limpieza: Grupo ${cleaningGroup(next.day)}</div>
-        ${isSat ? `<div class="service-badge${todayCls}">🤝 Hospitalidad: Grupo ${hospitalityGroup(next.day)}</div>` : ''}
-      </div>
-    </div>`;
-  box.hidden = false;
 }
 
 function refresh() { renderGreeting(); renderEvents(); renderMeetings(); }
