@@ -156,175 +156,206 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ============================================================
-// CONFIGURACIÓN
-// ============================================================
-const SUPABASE_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_Ag2yy70E8Jh_acyU5_cNJQ_tLMhIyIN';
-const ADMIN_EMAIL = 'admin@altosdelraco.cl'; // <-- el email que creaste en Authentication
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+document.addEventListener('DOMContentLoaded', () => {
+  // ============================================================
+  // CONFIGURACIÓN
+  // ============================================================
+  const SUPABASE_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_Ag2yy70E8Jh_acyU5_cNJQ_tLMhIyIN';
+  const ADMIN_EMAIL = 'admin@altosdelraco.cl'; 
+  
+  // Verificar que Supabase cargó
+  if (!window.supabase) {
+    alert('Error: No se pudo cargar Supabase. Revisa tu conexión o el script.');
+    return;
+  }
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const $ = id => document.getElementById(id);
-function toast(msg, isError) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (isError ? ' error' : '');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
+  // Referencias directas al DOM (sin atajos)
+  const loginView = document.getElementById('loginView');
+  const panelView = document.getElementById('panelView');
+  const loginForm = document.getElementById('loginForm');
+  const passInput = document.getElementById('pass');
+  const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const toastEl = document.getElementById('toast');
 
-// ============================================================
-// VISTAS (login ↔ panel)
-// ============================================================
-async function refreshView() {
-  const { data: { session } } = await supabase.auth.getSession();
-  $('loginView').classList.toggle('hidden', !!session);
-  $('panelView').classList.toggle('hidden', !session);
-  if (session) loadDocs();
-}
-supabase.auth.onAuthStateChange(() => refreshView());
+  function toast(msg, isError) {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => toastEl.classList.remove('show'), 3000);
+  }
 
-// ============================================================
-// LOGIN
-// ============================================================
-$('pass').addEventListener('input', e => $('loginBtn').disabled = !e.target.value);
-$('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('loginBtn');
-  btn.disabled = true; btn.textContent = '⏳ Verificando...';
-  const { error } = await supabase.auth.signInWithPassword({
-    email: ADMIN_EMAIL, password: $('pass').value
-  });
-  btn.disabled = false; btn.innerHTML = '🔓 Ingresar';
-  if (error) return toast('❌ Contraseña incorrecta', true);
-  $('pass').value = '';
-  toast('✅ Sesión iniciada');
-});
-$('logoutBtn').addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  toast('🚪 Sesión cerrada');
-});
+  // ============================================================
+  // VISTAS (login ↔ panel)
+  // ============================================================
+  async function refreshView() {
+    const { data: { session } } = await supabase.auth.getSession();
+    loginView.style.display = session ? 'none' : 'flex';
+    panelView.style.display = session ? 'block' : 'none';
+    if (session) loadDocs();
+  }
+  supabase.auth.onAuthStateChange(() => refreshView());
+  refreshView(); // Llamada inicial
 
-// ============================================================
-// ZONA DE ARRASTRE
-// ============================================================
-let selectedFile = null;
-const dz = $('dropZone'), fi = $('fileInput');
-dz.addEventListener('click', () => fi.click());
-dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
-dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
-dz.addEventListener('drop', e => {
-  e.preventDefault(); dz.classList.remove('drag');
-  if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
-});
-fi.addEventListener('change', () => { if (fi.files.length) setFile(fi.files[0]); });
-function setFile(f) {
-  if (f.type !== 'application/pdf') return toast('⚠️ Solo se permiten archivos PDF', true);
-  selectedFile = f;
-  $('fileSelected').style.display = 'block';
-  $('fileSelected').textContent = `✅ ${f.name} (${(f.size/1024/1024).toFixed(2)} MB)`;
-}
+  // ============================================================
+  // LOGIN (Lógica robusta del botón)
+  // ============================================================
+  function checkPass() {
+    if (passInput.value.trim().length > 0) {
+      loginBtn.disabled = false;
+    } else {
+      loginBtn.disabled = true;
+    }
+  }
+  
+  // Escuchar todos los eventos posibles
+  passInput.addEventListener('input', checkPass);
+  passInput.addEventListener('change', checkPass);
+  passInput.addEventListener('keyup', checkPass);
+  
+  // Chequeo inicial por si el navegador autocompletó
+  setTimeout(checkPass, 100);
 
-// ============================================================
-// SUBIR PDF + REGISTRAR
-// ============================================================
-$('uploadForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!selectedFile) return toast('⚠️ Selecciona un PDF primero', true);
-  const categoria = $('categoria').value;
-  const mes = $('mes').value;
-  if (categoria === 'mensual' && !mes) return toast('⚠️ Elige el mes para un archivo mensual', true);
-
-  const btn = $('uploadBtn');
-  btn.disabled = true; btn.textContent = '⏳ Subiendo...';
-
-  try {
-    // 1. Subir al Storage (nombre único con fecha para evitar colisiones)
-    const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const path = `${Date.now()}-${safeName}`;
-    const { error: upErr } = await supabase.storage
-      .from('archivos').upload(path, selectedFile, { contentType: 'application/pdf' });
-    if (upErr) throw upErr;
-
-    // 2. Obtener URL pública
-    const { data: pub } = supabase.storage.from('archivos').getPublicUrl(path);
-
-    // 3. Registrar en la tabla
-    const { error: insErr } = await supabase.from('documentos').insert({
-      nombre: $('nombre').value.trim(),
-      descripcion: $('descripcion').value.trim() || null,
-      url: pub.publicUrl,
-      categoria,
-      mes: mes || null
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    loginBtn.disabled = true; 
+    loginBtn.textContent = '⏳ Verificando...';
+    
+    const { error } = await supabase.auth.signInWithPassword({
+      email: ADMIN_EMAIL, 
+      password: passInput.value
     });
-    if (insErr) throw insErr;
+    
+    loginBtn.textContent = '🔓 Ingresar';
+    
+    if (error) {
+      toast('❌ Contraseña incorrecta o error: ' + error.message, true);
+      loginBtn.disabled = false;
+      return;
+    }
+    passInput.value = '';
+    toast('✅ Sesión iniciada');
+  });
 
-    // 4. Limpiar formulario
-    $('uploadForm').reset();
-    selectedFile = null;
-    $('fileSelected').style.display = 'none';
-    toast('✅ PDF publicado en el tablero');
-    loadDocs();
-  } catch (err) {
-    toast('❌ Error: ' + err.message, true);
-  } finally {
-    btn.disabled = false; btn.textContent = '⬆️ Subir y publicar';
+  logoutBtn.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    toast('🚪 Sesión cerrada');
+  });
+
+  // ============================================================
+  // ZONA DE ARRASTRE Y SUBIDA
+  // ============================================================
+  let selectedFile = null;
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileSelected = document.getElementById('fileSelected');
+  const uploadForm = document.getElementById('uploadForm');
+  const uploadBtn = document.getElementById('uploadBtn');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag');
+    if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', () => { if (fileInput.files.length) setFile(fileInput.files[0]); });
+  
+  function setFile(f) {
+    if (f.type !== 'application/pdf') return toast('⚠️ Solo se permiten archivos PDF', true);
+    selectedFile = f;
+    fileSelected.style.display = 'block';
+    fileSelected.textContent = `✅ ${f.name} (${(f.size/1024/1024).toFixed(2)} MB)`;
+  }
+
+  uploadForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!selectedFile) return toast('⚠️ Selecciona un PDF primero', true);
+    
+    const categoria = document.getElementById('categoria').value;
+    const mes = document.getElementById('mes').value;
+    if (categoria === 'mensual' && !mes) return toast('⚠️ Elige el mes para un archivo mensual', true);
+
+    uploadBtn.disabled = true; uploadBtn.textContent = '⏳ Subiendo...';
+
+    try {
+      const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${Date.now()}-${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('archivos').upload(path, selectedFile, { contentType: 'application/pdf' });
+      if (upErr) throw upErr;
+
+      const { data: pub } = supabase.storage.from('archivos').getPublicUrl(path);
+
+      const { error: insErr } = await supabase.from('documentos').insert({
+        nombre: document.getElementById('nombre').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim() || null,
+        url: pub.publicUrl,
+        categoria,
+        mes: mes || null
+      });
+      if (insErr) throw insErr;
+
+      uploadForm.reset();
+      selectedFile = null;
+      fileSelected.style.display = 'none';
+      toast('✅ PDF publicado en el tablero');
+      loadDocs();
+    } catch (err) {
+      toast('❌ Error: ' + err.message, true);
+    } finally {
+      uploadBtn.disabled = false; uploadBtn.textContent = '⬆️ Subir y publicar';
+    }
+  });
+
+  // ============================================================
+  // LISTAR Y ELIMINAR
+  // ============================================================
+  async function loadDocs() {
+    const { data, error } = await supabase
+      .from('documentos').select('*').order('created_at', { ascending: false });
+    const list = document.getElementById('docList');
+    if (error) { list.innerHTML = `<p class="empty">⚠️ ${error.message}</p>`; return; }
+    if (!data.length) { list.innerHTML = '<p class="empty">📭 Aún no hay documentos. Sube el primero arriba.</p>'; return; }
+
+    list.innerHTML = '';
+    data.forEach(doc => {
+      const row = document.createElement('div');
+      row.className = 'doc-row';
+      row.innerHTML = `
+        <div class="doc-icon">📄</div>
+        <div class="doc-info">
+          <strong></strong>
+          <span></span>
+        </div>
+        <div class="doc-actions">
+          <a class="btn btn-sm btn-view" target="_blank" rel="noopener">👁️ Ver</a>
+          <button class="btn btn-sm btn-del">🗑️ Eliminar</button>
+        </div>`;
+      row.querySelector('strong').textContent = doc.nombre;
+      row.querySelector('span').textContent =
+        (doc.categoria === 'mensual' ? `📁 ${doc.mes || 'Mes'} · ` : '📚 General · ') +
+        new Date(doc.created_at).toLocaleDateString('es-CL');
+      row.querySelector('.btn-view').href = doc.url;
+      row.querySelector('.btn-del').addEventListener('click', () => deleteDoc(doc, row));
+      list.appendChild(row);
+    });
+  }
+
+  async function deleteDoc(doc, rowEl) {
+    if (!confirm(`¿Eliminar "${doc.nombre}" del tablero?`)) return;
+    try {
+      const path = doc.url.split('/archivos/')[1];
+      if (path) await supabase.storage.from('archivos').remove([decodeURIComponent(path)]);
+      const { error } = await supabase.from('documentos').delete().eq('id', doc.id);
+      if (error) throw error;
+      rowEl.remove();
+      toast('🗑️ Documento eliminado');
+    } catch (err) {
+      toast('❌ ' + err.message, true);
+    }
   }
 });
-
-// ============================================================
-// LISTAR Y ELIMINAR
-// ============================================================
-async function loadDocs() {
-  const { data, error } = await supabase
-    .from('documentos').select('*').order('created_at', { ascending: false });
-  const list = $('docList');
-  if (error) { list.innerHTML = `<p class="empty">⚠️ ${error.message}</p>`; return; }
-  if (!data.length) { list.innerHTML = '<p class="empty">📭 Aún no hay documentos. Sube el primero arriba.</p>'; return; }
-
-  list.innerHTML = '';
-  data.forEach(doc => {
-    const row = document.createElement('div');
-    row.className = 'doc-row';
-    row.innerHTML = `
-      <div class="doc-icon">📄</div>
-      <div class="doc-info">
-        <strong></strong>
-        <span></span>
-      </div>
-      <div class="doc-actions">
-        <a class="btn btn-sm btn-view" target="_blank" rel="noopener">👁️ Ver</a>
-        <button class="btn btn-sm btn-del">🗑️ Eliminar</button>
-      </div>`;
-    row.querySelector('strong').textContent = doc.nombre;
-    row.querySelector('span').textContent =
-      (doc.categoria === 'mensual' ? `📁 ${doc.mes || 'Mes'} · ` : '📚 General · ') +
-      new Date(doc.created_at).toLocaleDateString('es-CL');
-    row.querySelector('.btn-view').href = doc.url;
-    row.querySelector('.btn-del').addEventListener('click', () => deleteDoc(doc, row));
-    list.appendChild(row);
-  });
-}
-
-async function deleteDoc(doc, rowEl) {
-  if (!confirm(`¿Eliminar "${doc.nombre}" del tablero?`)) return;
-  try {
-    // Borrar el archivo del Storage
-    const path = doc.url.split('/archivos/')[1];
-    if (path) await supabase.storage.from('archivos').remove([decodeURIComponent(path)]);
-    // Borrar el registro
-    const { error } = await supabase.from('documentos').delete().eq('id', doc.id);
-    if (error) throw error;
-    rowEl.remove();
-    toast('🗑️ Documento eliminado');
-  } catch (err) {
-    toast('❌ ' + err.message, true);
-  }
-}
-
-// ============================================================
-// INICIO
-// ============================================================
-refreshView();
-</script>
-</body>
+</script></body>
 </html>
