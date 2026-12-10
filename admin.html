@@ -24,7 +24,6 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 @keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 
-/* LOGIN */
 .login-wrap{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
 .login-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 24px;width:100%;max-width:400px;animation:fadeInUp .5s ease;text-align:center}
 .login-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-hover));display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 20px;color:#fff;box-shadow:0 8px 24px rgba(3,105,161,.3)}
@@ -42,33 +41,28 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:24px;color:var(--text-sec);text-decoration:none;font-size:.9rem;font-weight:600}
 .back-link:hover{color:var(--accent)}
 
-/* PANEL HEADER */
 .panel-header{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px;animation:fadeInUp .5s ease}
-.panel-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .panel-header h1{font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:10px}
 .admin-badge{display:flex;align-items:center;gap:8px;background:rgba(3,105,161,.1);padding:8px 14px;border-radius:12px;font-size:.85rem;color:var(--accent);font-weight:600}
 .admin-badge::before{content:'';width:8px;height:8px;background:var(--ok);border-radius:50%;animation:pulse 2s infinite}
 
-/* STATS */
 .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
 .stat-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:16px;text-align:center;box-shadow:var(--shadow)}
 .stat-number{font-size:1.8rem;font-weight:700;color:var(--accent);margin-bottom:4px}
 .stat-label{font-size:.75rem;color:var(--text-sec);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 
-/* CARDS */
 .card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px;animation:fadeInUp .5s ease}
 .card h2{font-size:1.1rem;color:var(--accent);margin-bottom:20px;display:flex;align-items:center;gap:10px;font-weight:700}
 .form-grid{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:640px){.form-grid{grid-template-columns:1fr 1fr}}
 .form-grid .full{grid-column:1/-1}
 
-/* DROP ZONE */
 .drop-zone{border:2px dashed var(--border);border-radius:16px;padding:32px 20px;text-align:center;color:var(--text-sec);cursor:pointer;transition:all .25s;font-size:.95rem;background:rgba(255,255,255,.5)}
 .drop-zone:hover,.drop-zone.drag{border-color:var(--accent);background:rgba(3,105,161,.05);color:var(--accent);transform:scale(1.02)}
 .drop-zone strong{display:block;margin-bottom:8px;color:var(--text);font-size:1.05rem}
 .file-selected{margin-top:12px;font-size:.9rem;color:var(--ok);font-weight:600;display:none;padding:12px;background:rgba(16,185,129,.1);border-radius:12px}
 
-/* SEARCH & FILTERS */
 .search-bar{position:relative;margin-bottom:16px}
 .search-bar input{width:100%;border:1.5px solid var(--border);border-radius:14px;padding:12px 16px 12px 44px;font-size:.95rem;font-family:inherit;background:#fff;outline:none;transition:all .2s}
 .search-bar input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(3,105,161,.1)}
@@ -78,8 +72,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .chip{flex-shrink:0;padding:8px 16px;border-radius:20px;background:rgba(3,105,161,.1);color:var(--accent);font-size:.85rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;white-space:nowrap}
 .chip:hover,.chip.active{background:var(--accent);color:#fff}
 
-/* DOC LIST */
-.doc-row{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);transition:all .2s;animation:slideIn .3s ease}
+.doc-row{display:flex;align-items:center;gap:12px;padding:16px 6px;border-bottom:1px solid var(--border);transition:all .2s;animation:slideIn .3s ease}
 .doc-row:last-child{border-bottom:none}
 .doc-row:hover{background:rgba(3,105,161,.03);border-radius:12px}
 .doc-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(3,105,161,.1),rgba(3,105,161,.2));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
@@ -87,7 +80,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .doc-info strong{display:block;font-size:.95rem;font-weight:600;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-info span{font-size:.8rem;color:var(--text-sec);display:block}
 .doc-actions{display:flex;gap:6px;flex-shrink:0}
-.btn-icon{width:40px;height:40px;border-radius:12px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .2s}
+.btn-icon{width:40px;height:40px;border-radius:12px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .2s;background:transparent}
 .btn-view{background:rgba(3,105,161,.1);color:var(--accent)}
 .btn-view:hover{background:rgba(3,105,161,.2)}
 .btn-edit{background:rgba(245,158,11,.1);color:var(--warning)}
@@ -96,15 +89,13 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .btn-del:hover{background:rgba(244,63,94,.2)}
 .btn-copy{background:rgba(16,185,129,.1);color:var(--ok)}
 .btn-copy:hover{background:rgba(16,185,129,.2)}
-.empty{text-align:center;color:var(--text-sec);padding:40px 20px;font-size:.95rem}
+.empty{text-align:center;color:var(--text-sec);padding:30px 20px;font-size:.95rem}
 
-/* BOTTOM NAV */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card-bg);border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.08);display:flex;justify-content:space-around;padding:8px 0;z-index:100;backdrop-filter:blur(10px)}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;color:var(--text-sec);text-decoration:none;font-size:.75rem;font-weight:600;transition:all .2s;border:none;background:none;cursor:pointer}
 .nav-item:hover,.nav-item.active{color:var(--accent)}
 .nav-item .icon{font-size:1.4rem}
 
-/* MODAL */
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
 .modal.active{display:flex}
 .modal-content{background:var(--card-bg);border-radius:var(--radius);padding:28px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;animation:fadeInUp .3s ease}
@@ -113,7 +104,6 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .modal-close{width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,.05);cursor:pointer;font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .modal-close:hover{background:rgba(244,63,94,.1);color:var(--danger)}
 
-/* TOAST */
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:14px 24px;border-radius:16px;z-index:1001;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s ease;box-shadow:0 8px 24px rgba(3,105,161,.3);max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{background:var(--danger)}
@@ -127,7 +117,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   .stats-grid{grid-template-columns:repeat(3,1fr);gap:8px}
   .stat-card{padding:12px}
   .stat-number{font-size:1.4rem}
-  .doc-row{padding:12px}
+  .doc-row{padding:12px 6px}
   .doc-icon{width:44px;height:44px}
 }
 </style>
@@ -156,7 +146,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   <div class="panel-header">
     <div class="panel-header-top">
       <h1>🛠️ Panel Admin</h1>
-      <div class="admin-badge" id="adminEmail">admin@altosdelraco.cl</div>
+      <div class="admin-badge" id="adminEmail">admin</div>
     </div>
   </div>
 
@@ -176,7 +166,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
     </div>
   </div>
 
-  <!-- SUBIR -->
+  <!-- SUBIR PDF -->
   <div class="card">
     <h2>📤 Subir nuevo PDF</h2>
     <form id="uploadForm">
@@ -189,7 +179,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
       <div class="form-grid" style="margin-top:20px">
         <div class="field full">
           <label>Nombre del documento *</label>
-          <input type="text" id="nombre" placeholder="Ej: Programa de predicación Diciembre" required>
+          <input type="text" id="nombre" placeholder="Ej: Programa de predicación" required>
         </div>
         <div class="field full">
           <label>Descripción</label>
@@ -219,76 +209,69 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
     </form>
   </div>
 
-  <!-- LISTA -->
+  <!-- LISTA DOCUMENTOS -->
   <div class="card">
     <h2>🗂️ Documentos publicados</h2>
-    
     <div class="search-bar">
       <input type="text" id="searchInput" placeholder="Buscar documentos...">
     </div>
-    
     <div class="filter-chips">
       <button class="chip active" data-filter="all">📋 Todos</button>
       <button class="chip" data-filter="mensual">📁 Del mes</button>
       <button class="chip" data-filter="general">📚 Generales</button>
     </div>
-    
     <div id="docList"><p class="empty">Cargando...</p></div>
   </div>
-</div>
 
-<!-- MODAL EDITAR -->
-<div id="editModal" class="modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>✏️ Editar documento</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <form id="editForm">
-      <input type="hidden" id="editId">
-      <div class="field">
-        <label>Nombre *</label>
-        <input type="text" id="editNombre" required>
+  <!-- GESTIONAR EVENTOS -->
+  <div class="card">
+    <h2>📅 Gestionar Eventos</h2>
+    <form id="eventoForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Título del evento *</label>
+          <input type="text" id="eventoTitulo" placeholder="Ej: Visita del superintendente" required>
+        </div>
+        <div class="field">
+          <label>Fecha inicio *</label>
+          <input type="date" id="eventoStart" required>
+        </div>
+        <div class="field">
+          <label>Fecha fin (opcional)</label>
+          <input type="date" id="eventoEnd">
+        </div>
+        <div class="field full">
+          <label>Descripción</label>
+          <input type="text" id="eventoTexto" placeholder="Ej: mar, 29 de dic de 2026 – dom, 3 de ene de 2027">
+        </div>
+        <div class="field full">
+          <label>Lugar</label>
+          <input type="text" id="eventoLugar" placeholder="Ej: Altos del Raco - Puente Alto">
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary" id="eventoBtn">➕ Agregar evento</button>
+        </div>
       </div>
-      <div class="field">
-        <label>Descripción</label>
-        <input type="text" id="editDescripcion">
-      </div>
-      <div class="field">
-        <label>Categoría *</label>
-        <select id="editCategoria" required>
-          <option value="mensual">📁 Archivos del mes</option>
-          <option value="general">📚 Archivos generales</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Mes</label>
-        <select id="editMes">
-          <option value="">— (solo si es mensual)</option>
-          <option>Enero</option><option>Febrero</option><option>Marzo</option>
-          <option>Abril</option><option>Mayo</option><option>Junio</option>
-          <option>Julio</option><option>Agosto</option><option>Septiembre</option>
-          <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-primary">💾 Guardar cambios</button>
     </form>
+    <div id="eventosList" style="margin-top:24px">
+      <p class="empty">Cargando eventos...</p>
+    </div>
   </div>
 </div>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav" id="bottomNav" style="display:none">
   <button class="nav-item active" onclick="scrollToSection('uploadForm')">
-    <span class="icon">📤</span>
-    <span>Subir</span>
+    <span class="icon">📤</span><span>Subir</span>
   </button>
   <button class="nav-item" onclick="scrollToSection('docList')">
-    <span class="icon">📋</span>
-    <span>Lista</span>
+    <span class="icon">📋</span><span>Lista</span>
+  </button>
+  <button class="nav-item" onclick="scrollToSection('eventoForm')">
+    <span class="icon">📅</span><span>Eventos</span>
   </button>
   <button class="nav-item" onclick="handleLogout()">
-    <span class="icon">🚪</span>
-    <span>Salir</span>
+    <span class="icon">🚪</span><span>Salir</span>
   </button>
 </nav>
 
@@ -297,17 +280,17 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('✅ DOM listo');
-  
+  console.log('🟢 Admin cargado');
+
   const SUPABASE_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
   const ADMIN_EMAIL = 'admin@altosdelraco.cl';
-  
+
   if (!window.supabase) {
     alert('❌ Error: Supabase no cargó');
     return;
   }
-  
+
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   console.log('✅ Supabase cliente creado');
 
@@ -316,16 +299,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
   const passInput = document.getElementById('pass');
   const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
   const toastEl = document.getElementById('toast');
   const docList = document.getElementById('docList');
   const bottomNav = document.getElementById('bottomNav');
   const adminEmailEl = document.getElementById('adminEmail');
   const searchInput = document.getElementById('searchInput');
   const filterChips = document.querySelectorAll('.chip');
+  const eventosList = document.getElementById('eventosList');
 
   let allDocs = [];
+  let allEventos = [];
   let currentFilter = 'all';
   let currentSearch = '';
+  let editingEventoId = null;
+
+  // Mes actual automático
+  const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const mesActual = MESES_ES[new Date().getMonth()];
+  const selectMes = document.getElementById('mes');
+  for (let i = 0; i < selectMes.options.length; i++) {
+    if (selectMes.options[i].value === mesActual) {
+      selectMes.selectedIndex = i;
+      break;
+    }
+  }
 
   function toast(msg, type = 'success') {
     toastEl.textContent = msg;
@@ -334,17 +332,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function refreshView() {
-    console.log('🔄 Verificando sesión...');
-    const { data: { session }, error } = await supabase.auth.getSession();
-    console.log('Sesión:', session, 'Error:', error);
-    
+    const { data: { session } } = await supabase.auth.getSession();
     if (session) {
       loginView.classList.add('hidden');
       panelView.classList.remove('hidden');
       bottomNav.style.display = 'flex';
       adminEmailEl.textContent = session.user.email;
-      console.log('✅ Sesión activa, cargando documentos...');
-      await loadDocs();
+      await Promise.all([loadDocs(), loadEventos()]);
     } else {
       loginView.classList.remove('hidden');
       panelView.classList.add('hidden');
@@ -352,10 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  supabase.auth.onAuthStateChange((event, session) => {
-    console.log('🔔 Auth state change:', event, session);
-    refreshView();
-  });
+  supabase.auth.onAuthStateChange(() => refreshView());
 
   passInput.addEventListener('input', () => {
     loginBtn.disabled = !passInput.value.trim();
@@ -363,18 +354,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loginForm.addEventListener('submit', async e => {
     e.preventDefault();
-    console.log('🔑 Intentando login con:', ADMIN_EMAIL);
     loginBtn.disabled = true;
     loginBtn.textContent = '⏳ Verificando...';
-    
-    const { data, error } = await supabase.auth.signInWithPassword({
+
+    const { error } = await supabase.auth.signInWithPassword({
       email: ADMIN_EMAIL,
       password: passInput.value
     });
-    
-    console.log('Login response:', data, error);
+
     loginBtn.textContent = '🔓 Ingresar';
-    
+
     if (error) {
       toast('❌ Error: ' + error.message, 'error');
       loginBtn.disabled = false;
@@ -391,27 +380,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  // ============================================================
+  // DOCUMENTOS
+  // ============================================================
   async function loadDocs() {
-    console.log('📥 Cargando documentos...');
-    docList.innerHTML = '<p class="empty">Cargando...</p>';
-    
     const { data, error } = await supabase
       .from('documentos')
       .select('*')
       .order('created_at', { ascending: false });
-    
-    console.log('📊 Documentos recibidos:', data, 'Error:', error);
-    
+
     if (error) {
       docList.innerHTML = `<p class="empty">⚠️ Error: ${error.message}</p>`;
       return;
     }
-    
+
     allDocs = data || [];
     updateStats();
     renderDocs();
-    
-    console.log(`✅ ${allDocs.length} documentos cargados`);
   }
 
   function updateStats() {
@@ -422,19 +407,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderDocs() {
     let filtered = allDocs;
-    
     if (currentFilter !== 'all') {
       filtered = filtered.filter(d => d.categoria === currentFilter);
     }
-    
     if (currentSearch) {
       const search = currentSearch.toLowerCase();
-      filtered = filtered.filter(d => 
-        d.nombre.toLowerCase().includes(search) || 
+      filtered = filtered.filter(d =>
+        d.nombre.toLowerCase().includes(search) ||
         (d.descripcion && d.descripcion.toLowerCase().includes(search))
       );
     }
-    
+
     if (filtered.length === 0) {
       docList.innerHTML = '<p class="empty">📭 No hay documentos que coincidan</p>';
       return;
@@ -447,90 +430,70 @@ document.addEventListener('DOMContentLoaded', () => {
       row.innerHTML = `
         <div class="doc-icon">📄</div>
         <div class="doc-info">
-          <strong>${doc.nombre}</strong>
-          <span>${doc.categoria === 'mensual' ? `📁 ${doc.mes || 'Mes'} · ` : '📚 General · '}${new Date(doc.created_at).toLocaleDateString('es-CL')}</span>
+          <strong></strong>
+          <span></span>
         </div>
         <div class="doc-actions">
-          <button class="btn-icon btn-view" onclick="window.open('${doc.url}', '_blank')" title="Ver">👁️</button>
-          <button class="btn-icon btn-copy" onclick="copyUrl('${doc.url}')" title="Copiar enlace">📋</button>
-          <button class="btn-icon btn-edit" onclick="openEditModal('${doc.id}')" title="Editar">✏️</button>
-          <button class="btn-icon btn-del" onclick="deleteDoc('${doc.id}', this)" title="Eliminar">🗑️</button>
+          <button class="btn-icon btn-view" title="Ver">👁️</button>
+          <button class="btn-icon btn-copy" title="Copiar enlace">📋</button>
+          <button class="btn-icon btn-edit" title="Editar">✏️</button>
+          <button class="btn-icon btn-del" title="Eliminar">🗑️</button>
         </div>`;
+      row.querySelector('strong').textContent = doc.nombre;
+      row.querySelector('span').textContent =
+        (doc.categoria === 'mensual' ? `📁 ${doc.mes || 'Mes'} · ` : '📚 General · ') +
+        new Date(doc.created_at).toLocaleDateString('es-CL');
+      row.querySelector('.btn-view').addEventListener('click', () => window.open(doc.url, '_blank'));
+      row.querySelector('.btn-copy').addEventListener('click', () => copyUrl(doc.url));
+      row.querySelector('.btn-edit').addEventListener('click', () => openEditModal(doc));
+      row.querySelector('.btn-del').addEventListener('click', () => deleteDoc(doc.id, row));
       docList.appendChild(row);
     });
   }
 
-  window.copyUrl = async (url) => {
+  async function copyUrl(url) {
     try {
       await navigator.clipboard.writeText(url);
       toast('📋 Enlace copiado');
     } catch (err) {
       toast('❌ Error al copiar', 'error');
     }
-  };
+  }
 
-  window.openEditModal = (id) => {
-    const doc = allDocs.find(d => d.id === id);
-    if (!doc) return;
-    
-    document.getElementById('editId').value = doc.id;
-    document.getElementById('editNombre').value = doc.nombre;
-    document.getElementById('editDescripcion').value = doc.descripcion || '';
-    document.getElementById('editCategoria').value = doc.categoria;
-    document.getElementById('editMes').value = doc.mes || '';
-    
-    document.getElementById('editModal').classList.add('active');
-  };
+  function openEditModal(doc) {
+    document.getElementById('nombre').value = doc.nombre;
+    document.getElementById('descripcion').value = doc.descripcion || '';
+    document.getElementById('categoria').value = doc.categoria;
+    document.getElementById('mes').value = doc.mes || '';
+    document.getElementById('fileSelected').style.display = 'block';
+    document.getElementById('fileSelected').textContent = `✏️ Editando: ${doc.nombre}`;
+    document.getElementById('uploadBtn').textContent = '💾 Guardar cambios';
+    editingDocId = doc.id;
+    editingDocUrl = doc.url;
+    scrollToSection('uploadForm');
+  }
 
-  window.closeModal = () => {
-    document.getElementById('editModal').classList.remove('active');
-  };
+  let editingDocId = null;
+  let editingDocUrl = null;
 
-  document.getElementById('editForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const id = document.getElementById('editId').value;
-    const updates = {
-      nombre: document.getElementById('editNombre').value.trim(),
-      descripcion: document.getElementById('editDescripcion').value.trim() || null,
-      categoria: document.getElementById('editCategoria').value,
-      mes: document.getElementById('editMes').value || null
-    };
-    
-    const { error } = await supabase.from('documentos').update(updates).eq('id', id);
-    
-    if (error) {
-      toast('❌ Error: ' + error.message, 'error');
-    } else {
-      toast('✅ Documento actualizado');
-      closeModal();
-      await loadDocs();
-    }
-  });
-
-  window.deleteDoc = async (id, btnEl) => {
+  async function deleteDoc(id, rowEl) {
     if (!confirm('¿Eliminar este documento del tablero?')) return;
-    
-    btnEl.disabled = true;
-    btnEl.style.opacity = '0.5';
-    
+    rowEl.style.opacity = '0.5';
     try {
       const doc = allDocs.find(d => d.id === id);
       if (doc && doc.url) {
         const path = doc.url.split('/archivos/')[1];
         if (path) await supabase.storage.from('archivos').remove([decodeURIComponent(path)]);
       }
-      
       const { error } = await supabase.from('documentos').delete().eq('id', id);
       if (error) throw error;
-      
       toast('🗑️ Documento eliminado');
       await loadDocs();
     } catch (err) {
       toast('❌ ' + err.message, 'error');
-      btnEl.disabled = false;
-      btnEl.style.opacity = '1';
+      rowEl.style.opacity = '1';
     }
-  };
+  }
 
   searchInput.addEventListener('input', (e) => {
     currentSearch = e.target.value;
@@ -546,10 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  window.scrollToSection = (id) => {
-    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
+  // Subida de PDF
   let selectedFile = null;
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
@@ -565,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
   });
   fileInput.addEventListener('change', () => { if (fileInput.files.length) setFile(fileInput.files[0]); });
-  
+
   function setFile(f) {
     if (f.type !== 'application/pdf') return toast('⚠️ Solo se permiten archivos PDF', 'error');
     selectedFile = f;
@@ -575,43 +535,181 @@ document.addEventListener('DOMContentLoaded', () => {
 
   uploadForm.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!selectedFile) return toast('⚠️ Selecciona un PDF primero', 'error');
-    
+
     const categoria = document.getElementById('categoria').value;
     const mes = document.getElementById('mes').value;
     if (categoria === 'mensual' && !mes) return toast('⚠️ Elige el mes para un archivo mensual', 'error');
 
-    uploadBtn.disabled = true; uploadBtn.textContent = '⏳ Subiendo...';
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = '⏳ Procesando...';
 
     try {
-      const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const path = `${Date.now()}-${safeName}`;
-      const { error: upErr } = await supabase.storage
-        .from('archivos').upload(path, selectedFile, { contentType: 'application/pdf' });
-      if (upErr) throw upErr;
+      let urlFinal = editingDocUrl;
 
-      const { data: pub } = supabase.storage.from('archivos').getPublicUrl(path);
+      // Si hay archivo nuevo, subirlo
+      if (selectedFile) {
+        const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${Date.now()}-${safeName}`;
+        const { error: upErr } = await supabase.storage
+          .from('archivos').upload(path, selectedFile, { contentType: 'application/pdf' });
+        if (upErr) throw upErr;
 
-      const { error: insErr } = await supabase.from('documentos').insert({
+        const { data: pub } = supabase.storage.from('archivos').getPublicUrl(path);
+        urlFinal = pub.publicUrl;
+
+        // Borrar archivo anterior si estamos editando
+        if (editingDocId && editingDocUrl) {
+          const oldPath = editingDocUrl.split('/archivos/')[1];
+          if (oldPath) await supabase.storage.from('archivos').remove([decodeURIComponent(oldPath)]);
+        }
+      }
+
+      if (!urlFinal) return toast('⚠️ Selecciona un PDF primero', 'error');
+
+      const payload = {
         nombre: document.getElementById('nombre').value.trim(),
         descripcion: document.getElementById('descripcion').value.trim() || null,
-        url: pub.publicUrl,
+        url: urlFinal,
         categoria,
         mes: mes || null
-      });
-      if (insErr) throw insErr;
+      };
 
+      let error;
+      if (editingDocId) {
+        const res = await supabase.from('documentos').update(payload).eq('id', editingDocId);
+        error = res.error;
+      } else {
+        const res = await supabase.from('documentos').insert(payload);
+        error = res.error;
+      }
+
+      if (error) throw error;
+
+      toast(editingDocId ? '✅ Documento actualizado' : '✅ PDF publicado en el tablero');
       uploadForm.reset();
       selectedFile = null;
       fileSelected.style.display = 'none';
-      toast('✅ PDF publicado en el tablero');
+      uploadBtn.textContent = '⬆️ Subir y publicar';
+      editingDocId = null;
+      editingDocUrl = null;
       await loadDocs();
     } catch (err) {
       toast('❌ Error: ' + err.message, 'error');
     } finally {
-      uploadBtn.disabled = false; uploadBtn.textContent = '⬆️ Subir y publicar';
+      uploadBtn.disabled = false;
     }
   });
+
+  // ============================================================
+  // EVENTOS
+  // ============================================================
+  const eventoForm = document.getElementById('eventoForm');
+  const eventoBtn = document.getElementById('eventoBtn');
+
+  async function loadEventos() {
+    const { data, error } = await supabase
+      .from('eventos')
+      .select('*')
+      .order('start_date', { ascending: true });
+
+    if (error) {
+      eventosList.innerHTML = `<p class="empty">⚠️ Error: ${error.message}</p>`;
+      return;
+    }
+
+    allEventos = data || [];
+
+    if (allEventos.length === 0) {
+      eventosList.innerHTML = '<p class="empty">📭 No hay eventos. Agrega el primero arriba.</p>';
+      return;
+    }
+
+    eventosList.innerHTML = '';
+    allEventos.forEach(ev => {
+      const row = document.createElement('div');
+      row.className = 'doc-row';
+      row.innerHTML = `
+        <div class="doc-icon">📅</div>
+        <div class="doc-info">
+          <strong></strong>
+          <span></span>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-icon btn-edit" title="Editar">✏️</button>
+          <button class="btn-icon btn-del" title="Eliminar">🗑️</button>
+        </div>`;
+      row.querySelector('strong').textContent = ev.titulo;
+      row.querySelector('span').textContent =
+        (ev.texto || ev.start_date) + (ev.lugar ? ' · 📍 ' + ev.lugar : '');
+      row.querySelector('.btn-edit').addEventListener('click', () => editEvento(ev));
+      row.querySelector('.btn-del').addEventListener('click', () => deleteEvento(ev.id, row));
+      eventosList.appendChild(row);
+    });
+  }
+
+  eventoForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    eventoBtn.disabled = true;
+    eventoBtn.textContent = '⏳ Procesando...';
+
+    const payload = {
+      titulo: document.getElementById('eventoTitulo').value.trim(),
+      start_date: document.getElementById('eventoStart').value,
+      end_date: document.getElementById('eventoEnd').value || null,
+      texto: document.getElementById('eventoTexto').value.trim() || null,
+      lugar: document.getElementById('eventoLugar').value.trim() || null
+    };
+
+    let error;
+    if (editingEventoId) {
+      const res = await supabase.from('eventos').update(payload).eq('id', editingEventoId);
+      error = res.error;
+    } else {
+      const res = await supabase.from('eventos').insert(payload);
+      error = res.error;
+    }
+
+    eventoBtn.disabled = false;
+    eventoBtn.textContent = '➕ Agregar evento';
+
+    if (error) {
+      toast('❌ Error: ' + error.message, 'error');
+    } else {
+      toast(editingEventoId ? '✅ Evento actualizado' : '✅ Evento agregado');
+      eventoForm.reset();
+      editingEventoId = null;
+      loadEventos();
+    }
+  });
+
+  function editEvento(ev) {
+    editingEventoId = ev.id;
+    document.getElementById('eventoTitulo').value = ev.titulo;
+    document.getElementById('eventoStart').value = ev.start_date;
+    document.getElementById('eventoEnd').value = ev.end_date || '';
+    document.getElementById('eventoTexto').value = ev.texto || '';
+    document.getElementById('eventoLugar').value = ev.lugar || '';
+    eventoBtn.textContent = '💾 Guardar cambios';
+    scrollToSection('eventoForm');
+    document.getElementById('eventoTitulo').focus();
+  }
+
+  async function deleteEvento(id, rowEl) {
+    if (!confirm('¿Eliminar este evento?')) return;
+    rowEl.style.opacity = '0.5';
+    const { error } = await supabase.from('eventos').delete().eq('id', id);
+    if (error) {
+      toast('❌ ' + error.message, 'error');
+      rowEl.style.opacity = '1';
+    } else {
+      toast('🗑️ Evento eliminado');
+      loadEventos();
+    }
+  }
+
+  window.scrollToSection = (id) => {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   refreshView();
 });
