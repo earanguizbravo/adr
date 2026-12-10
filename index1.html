@@ -22,7 +22,6 @@
   --notification-dot:#f43f5e;
   --transition:.3s ease;--border-radius:20px;
 }
-/* Modo oscuro: una sola definición (la clase se aplica desde JS, también en modo automático) */
 .dark-mode{
   --bg-primary:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%);
   --card-bg:rgba(30,41,59,.95);
@@ -58,7 +57,6 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .tags{display:flex;gap:8px;flex-wrap:wrap}
 .tag{background:var(--tag-bg);color:var(--tag-text);padding:5px 14px;border-radius:20px;font-size:clamp(.75rem,2vw,.9rem);font-weight:600;border:1px solid var(--border-color)}
 
-/* Controles flotantes: tema y tamaño de letra */
 .theme-toggle,.a11y-controls{position:fixed;top:20px;z-index:1000;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid rgba(14,165,233,.2);box-shadow:0 4px 15px rgba(14,165,233,.15);color:var(--accent)}
 .dark-mode .theme-toggle,.dark-mode .a11y-controls{background:rgba(30,41,59,.85);border-color:rgba(56,189,248,.2);box-shadow:0 4px 15px rgba(0,0,0,.3)}
 .theme-toggle{right:20px;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.3rem;padding:0;transition:transform .3s ease}
@@ -111,6 +109,8 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
 .footer-tools-link{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--accent);color:#fff;text-decoration:none;border-radius:15px;font-weight:600;font-size:.85rem;transition:all .3s ease}
 .dark-mode .footer-tools-link{color:#0f172a}
 .footer-tools-link:hover{background:var(--accent-hover);transform:translateY(-2px)}
+.footer-admin-link{color:var(--footer-text);opacity:.4;text-decoration:none;font-size:.75rem;transition:opacity .2s}
+.footer-admin-link:hover{opacity:.8}
 
 .modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(15,23,42,.6);justify-content:center;align-items:center;backdrop-filter:blur(6px)}
 .modal-content{background:var(--modal-bg);padding:clamp(20px,4vw,30px);border-radius:var(--border-radius);max-width:450px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--text-primary);animation:fadeInUp .4s ease;border:1px solid rgba(255,255,255,.4)}
@@ -144,6 +144,10 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Loading skeleton para archivos */
+.skeleton{background:var(--card-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);border:1px solid rgba(255,255,255,.6);animation:pulse 1.5s infinite;min-height:120px}
+.empty-state{color:var(--text-secondary);text-align:center;padding:30px 20px;font-size:.95rem;grid-column:1/-1}
 </style>
 </head>
 <body id="body">
@@ -175,27 +179,10 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   </div>
 
   <h2>📁 Archivos de <span id="monthName"></span></h2>
-  <div class="grid">
-    <a href="programas/VMC_2026.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Programa de la reunión de Vida y Ministerio Cristiano">🗓️ Programa reunión (VMC)</h3>
-      <p>Calendario · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
-    </a>
-    <a href="programas/Programa_predicacion_2026.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Programa de predicación del mes">🗓️ Programa de predicación</h3>
-      <p>Fechas y territorios · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
-    </a>
-    <a href="programas/Privilegios_2026.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Privilegios de servicio">🎤 Privilegios</h3>
-      <p>Audio · Video · Micrófonos · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
-    </a>
-    <a href="programas/discursos_2026.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Programa de discursos públicos">📢 Programa discursos</h3>
-      <p>Calendario de discursos · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
-    </a>
+  <div class="grid" id="archivosMensualesGrid">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
   </div>
 
   <h2>📹 Reuniones Zoom</h2>
@@ -211,33 +198,17 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   </div>
 
   <h2>📚 Archivos Generales</h2>
-  <div class="grid">
-    <a href="general/Puntos_predicacion_publica.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Puntos bíblicos para la predicación pública">💬 Puntos para la Predicación Pública</h3>
-      <p>Documento · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
-    </a>
-    <a href="general/MAPA_ADR_2025_2.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Mapa con zonas de predicación 2025">🗺️ Mapa ADR</h3>
-      <p>Documento · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
-    </a>
-    <a href="general/grupos_predicacion.pdf" target="_blank" rel="noopener" class="card">
-      <h3 title="Grupos asignados para la predicación">👥 Grupos de Predicación</h3>
-      <p>Documento · PDF</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
-    </a>
-    <button type="button" class="card" id="transferenciaCard" aria-haspopup="dialog">
-      <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
-      <p>Cuenta bancaria · Copiar fácilmente</p>
-      <div class="card-meta"><span class="meta-tag">💰 Donaciones</span></div>
-    </button>
+  <div class="grid" id="archivosGeneralesGrid">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
   </div>
 
   <footer>
     <div class="footer-content">
       <div>© Altos del Raco – Tablero digital actualizado.</div>
       <a href="herramientas.html" class="footer-tools-link"><span aria-hidden="true">🔧</span> Herramientas Congregación</a>
+      <a href="admin.html" class="footer-admin-link">🔐 Admin</a>
     </div>
   </footer>
 </div>
@@ -270,6 +241,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   </div>
 </div>
 
+<!-- SDK de Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 // ============================================================
 // CONFIGURACIÓN: lo único que hay que editar cada mes
@@ -277,7 +251,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
 const CONFIG = {
   actualizado: '05-12-2026',
   mes: 'Diciembre',
-  // start/end en formato AAAA-MM-DD. "end" es opcional (si no hay, dura un solo día).
   eventos: [
     { titulo: 'Visita a la congregación del superintendente de circuito',
       start: '2026-12-29', end: '2027-01-03',
@@ -295,12 +268,22 @@ const CONFIG = {
 };
 
 // ============================================================
-// UTILIDADES (fechas siempre en hora local)
+// SUPABASE
+// ============================================================
+const SUPABASE_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
+let supabase = null;
+if (window.supabase) {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+// ============================================================
+// UTILIDADES
 // ============================================================
 const DAY_MS = 86400000;
 function parseLocal(str) { return new Date(str + 'T00:00:00'); }
 function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
-function daysBetween(a, b) { return Math.round((a - b) / DAY_MS); } // robusto ante cambio de hora
+function daysBetween(a, b) { return Math.round((a - b) / DAY_MS); }
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -322,7 +305,7 @@ function actualizarSaludo() {
 }
 
 // ============================================================
-// EVENTOS (los pasados se ocultan solos)
+// EVENTOS
 // ============================================================
 function renderEventos() {
   const today = startOfToday();
@@ -367,20 +350,18 @@ function renderEventos() {
 // ============================================================
 // GRUPOS DE LIMPIEZA / HOSPITALIDAD
 // ============================================================
-const BASE_TUESDAY = parseLocal('2026-02-24');  // martes, limpieza grupo 3
+const BASE_TUESDAY = parseLocal('2026-02-24');
 const BASE_CLEANING_GROUP = 3;
-const BASE_SATURDAY = parseLocal('2026-02-21'); // sábado, hospitalidad grupo 2
+const BASE_SATURDAY = parseLocal('2026-02-21');
 const BASE_HOSPITALITY_GROUP = 2;
 const mod5 = n => ((n % 5) + 5) % 5;
 
 function calculateCleaningGroup(date) {
-  // Cada reunión (martes y sábado) avanza un grupo
   const weeks = Math.floor(daysBetween(date, BASE_TUESDAY) / 7);
   const meetings = weeks * 2 + (date.getDay() === 6 ? 1 : 0);
   return mod5(BASE_CLEANING_GROUP - 1 + meetings) + 1;
 }
 function calculateHospitalityGroup(date) {
-  // Mismo comportamiento que antes: avanza 2 grupos por semana
   const weeks = Math.round(daysBetween(date, BASE_SATURDAY) / 7);
   return mod5(BASE_HOSPITALITY_GROUP - 1 + weeks * 2) + 1;
 }
@@ -443,7 +424,86 @@ function refreshAll() {
 }
 
 // ============================================================
-// TEMA (claro / oscuro / automático)
+// CARGA DINÁMICA DE ARCHIVOS DESDE SUPABASE
+// ============================================================
+async function cargarArchivos() {
+  const mesActual = CONFIG.mes;
+  const gridMensual = document.getElementById('archivosMensualesGrid');
+  const gridGeneral = document.getElementById('archivosGeneralesGrid');
+
+  // Si Supabase no cargó, mostrar estado vacío
+  if (!supabase) {
+    gridMensual.innerHTML = '<p class="empty-state">⚠️ No se pudo conectar con el servidor. Recarga la página.</p>';
+    gridGeneral.innerHTML = '<p class="empty-state">⚠️ No se pudo conectar con el servidor.</p>';
+    return;
+  }
+
+  // 1. Archivos mensuales del mes actual
+  const { data: archivosMes, error: errorMes } = await supabase
+    .from('documentos')
+    .select('*')
+    .eq('categoria', 'mensual')
+    .eq('mes', mesActual)
+    .order('created_at', { ascending: false });
+
+  gridMensual.innerHTML = '';
+  if (errorMes) {
+    console.error('Error archivos mensuales:', errorMes);
+    gridMensual.innerHTML = '<p class="empty-state">⚠️ Error al cargar archivos del mes.</p>';
+  } else if (!archivosMes || archivosMes.length === 0) {
+    gridMensual.innerHTML = `<p class="empty-state">📭 Aún no hay archivos para ${mesActual}. El administrador los subirá pronto.</p>`;
+  } else {
+    archivosMes.forEach(doc => {
+      const card = document.createElement('a');
+      card.href = doc.url;
+      card.target = '_blank';
+      card.rel = 'noopener';
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>📄 ${doc.nombre}</h3>
+        <p>${doc.descripcion || 'Documento PDF'}</p>
+        <div class="card-meta">
+          <span class="meta-tag">📄 PDF</span>
+          <span class="meta-tag">📅 ${doc.mes}</span>
+        </div>`;
+      gridMensual.appendChild(card);
+    });
+  }
+
+  // 2. Archivos generales
+  const { data: archivosGen, error: errorGen } = await supabase
+    .from('documentos')
+    .select('*')
+    .eq('categoria', 'general')
+    .order('created_at', { ascending: false });
+
+  gridGeneral.innerHTML = '';
+  if (errorGen) {
+    console.error('Error archivos generales:', errorGen);
+    gridGeneral.innerHTML = '<p class="empty-state">⚠️ Error al cargar archivos generales.</p>';
+  } else if (!archivosGen || archivosGen.length === 0) {
+    gridGeneral.innerHTML = '<p class="empty-state">📭 Aún no hay archivos generales.</p>';
+  } else {
+    archivosGen.forEach(doc => {
+      const card = document.createElement('a');
+      card.href = doc.url;
+      card.target = '_blank';
+      card.rel = 'noopener';
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>📄 ${doc.nombre}</h3>
+        <p>${doc.descripcion || 'Documento PDF'}</p>
+        <div class="card-meta">
+          <span class="meta-tag">📄 PDF</span>
+          <span class="meta-tag">📌 Permanente</span>
+        </div>`;
+      gridGeneral.appendChild(card);
+    });
+  }
+}
+
+// ============================================================
+// TEMA
 // ============================================================
 const body = document.getElementById('body');
 const themeToggle = document.getElementById('themeToggle');
@@ -490,7 +550,7 @@ window.addEventListener('scroll', () => backToTop.classList.toggle('show', windo
 backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
 // ============================================================
-// MODALES (foco, Escape, clic fuera)
+// MODALES
 // ============================================================
 let lastFocus = null;
 let openModalEl = null;
@@ -516,7 +576,7 @@ document.querySelectorAll('.modal').forEach(m => {
 document.addEventListener('keydown', e => {
   if (!openModalEl) return;
   if (e.key === 'Escape') return closeModal();
-  if (e.key === 'Tab') { // mantener el foco dentro del modal
+  if (e.key === 'Tab') {
     const f = openModalEl.querySelectorAll('button, a[href]');
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -558,6 +618,7 @@ setupCopy('copyZoomData',
 document.getElementById('updatedDate').textContent = CONFIG.actualizado;
 document.getElementById('monthName').textContent = CONFIG.mes;
 refreshAll();
+cargarArchivos(); // Carga los PDFs desde Supabase
 setInterval(refreshAll, 60000);
 </script>
 </body>
