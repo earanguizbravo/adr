@@ -3,285 +3,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex, nofollow">
 <title>Tablero digital Altos del Raco</title>
-<script>
-  // Aplica el tema antes de pintar para evitar el destello
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-    try {
-      var f = localStorage.getItem('fs');
-      if (f !== null) document.documentElement.style.setProperty('--fs', [1, 1.15, 1.3, 1.5][+f] || 1);
-    } catch (e) {}
-  })();
-</script>
 <style>
-:root {
-  --bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
-  --card-bg: rgba(255,255,255,.95);
-  --text: #0f172a;
-  --text-2: #475569;
-  --link: #0284c7;
-  --border: rgba(14,165,233,.15);
-  --shadow: 0 10px 40px rgba(14,165,233,.08);
-  --shadow-hover: 0 20px 60px rgba(14,165,233,.15);
-  --accent: #0369a1;
-  --accent-hover: #0284c7;
-  --tag-bg: #e0f2fe;
-  --tag-text: #0369a1;
-  --soft-bg: #f0f9ff;
-  --chip-bg: rgba(255,255,255,.9);
-  --dot: #f43f5e;
-  --warn: #d97706;
-  --today-bg: #fef3c7; --today-text: #92400e; --today-border: #fcd34d;
-  --footer-bg: rgba(14,165,233,.15);
-  --toast-bg: var(--accent); --toast-text: #fff;
-  --radius: 20px;
+:root{
+  --bg-primary:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 50%,#bae6fd 100%);
+  --card-bg:rgba(255,255,255,.95);
+  --text-primary:#0f172a;--text-secondary:#475569;--text-link:#0284c7;
+  --header-bg:rgba(255,255,255,.95);
+  --border-color:rgba(14,165,233,.15);
+  --shadow:0 10px 40px rgba(14,165,233,.08);
+  --shadow-hover:0 20px 60px rgba(14,165,233,.15);
+  --accent:#0369a1;--accent-hover:#0284c7;
+  --tag-bg:#e0f2fe;--tag-text:#0369a1;
+  --recurrent-bg:#f0f9ff;
+  --footer-text:#334155;
+  --modal-bg:rgba(255,255,255,.98);
+  --event-chip-bg:rgba(255,255,255,.9);--event-chip-text:#0f172a;--event-chip-date:#475569;
+  --notification-dot:#f43f5e;
+  --transition:.3s ease;--border-radius:20px;
 }
-:root[data-theme="dark"] {
-  --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-  --card-bg: rgba(30,41,59,.95); --text: #f1f5f9; --text-2: #cbd5e1; --link: #38bdf8;
-  --border: rgba(56,189,248,.15); --shadow: 0 10px 40px rgba(0,0,0,.3); --shadow-hover: 0 20px 60px rgba(0,0,0,.5);
-  --accent: #38bdf8; --accent-hover: #7dd3fc; --tag-bg: rgba(56,189,248,.15); --tag-text: #7dd3fc;
-  --soft-bg: #1e293b; --chip-bg: rgba(255,255,255,.05); --dot: #fb7185; --warn: #fbbf24;
-  --today-bg: rgba(251,191,36,.15); --today-text: #fbbf24; --today-border: rgba(251,191,36,.3);
-  --footer-bg: rgba(15,23,42,.6); --toast-bg: #38bdf8; --toast-text: #0f172a;
+/* Modo oscuro: una sola definición (la clase se aplica desde JS, también en modo automático) */
+.dark-mode{
+  --bg-primary:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%);
+  --card-bg:rgba(30,41,59,.95);
+  --text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-link:#38bdf8;
+  --header-bg:rgba(30,41,59,.95);
+  --border-color:rgba(56,189,248,.15);
+  --shadow:0 10px 40px rgba(0,0,0,.3);--shadow-hover:0 20px 60px rgba(0,0,0,.5);
+  --accent:#38bdf8;--accent-hover:#7dd3fc;
+  --tag-bg:rgba(56,189,248,.15);--tag-text:#7dd3fc;
+  --recurrent-bg:#1e293b;
+  --footer-text:#cbd5e1;
+  --modal-bg:rgba(30,41,59,.98);
+  --event-chip-bg:rgba(255,255,255,.05);--event-chip-text:#f1f5f9;--event-chip-date:#cbd5e1;
+  --notification-dot:#fb7185;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-    --card-bg: rgba(30,41,59,.95); --text: #f1f5f9; --text-2: #cbd5e1; --link: #38bdf8;
-    --border: rgba(56,189,248,.15); --shadow: 0 10px 40px rgba(0,0,0,.3); --shadow-hover: 0 20px 60px rgba(0,0,0,.5);
-    --accent: #38bdf8; --accent-hover: #7dd3fc; --tag-bg: rgba(56,189,248,.15); --tag-text: #7dd3fc;
-    --soft-bg: #1e293b; --chip-bg: rgba(255,255,255,.05); --dot: #fb7185; --warn: #fbbf24;
-    --today-bg: rgba(251,191,36,.15); --today-text: #fbbf24; --today-border: rgba(251,191,36,.3);
-    --footer-bg: rgba(15,23,42,.6); --toast-bg: #38bdf8; --toast-text: #0f172a;
-  }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:100%}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg-primary);padding:20px;color:var(--text-primary);transition:background var(--transition);min-height:100vh}
+.container{max-width:1200px;margin:auto}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.9)}}
+@keyframes slideLeftRight{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
 
-html { font-size: calc(100% * var(--fs, 1)); }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: var(--bg); background-attachment: fixed;
-  color: var(--text); padding: 20px; min-height: 100vh;
-}
-.container { max-width: 1200px; margin: auto; }
+.header{background:var(--header-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);box-shadow:var(--shadow);margin-bottom:clamp(20px,4vw,40px);display:flex;align-items:center;gap:clamp(10px,2vw,20px);animation:fadeInDown .6s ease;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6)}
+.header img{height:clamp(40px,8vw,60px);width:auto;border-radius:15px;transition:transform .3s ease}
+.header img:hover{transform:scale(1.05)}
+.header-text{flex:1;min-width:0}
+.header-greeting{font-size:clamp(.85rem,2.5vw,1rem);color:var(--accent);font-weight:600;margin-bottom:4px}
+.header-text h1{font-size:clamp(1.3rem,4vw,2rem);font-weight:700;line-height:1.3}
+.header-text p{margin:5px 0 10px;color:var(--text-secondary);font-size:clamp(.9rem,2.5vw,1.1rem)}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--tag-bg);color:var(--tag-text);padding:5px 14px;border-radius:20px;font-size:clamp(.75rem,2vw,.9rem);font-weight:600;border:1px solid var(--border-color)}
 
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-@keyframes dotPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(.9); } }
-@keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+/* Controles flotantes: tema y tamaño de letra */
+.theme-toggle,.a11y-controls{position:fixed;top:20px;z-index:1000;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid rgba(14,165,233,.2);box-shadow:0 4px 15px rgba(14,165,233,.15);color:var(--accent)}
+.dark-mode .theme-toggle,.dark-mode .a11y-controls{background:rgba(30,41,59,.85);border-color:rgba(56,189,248,.2);box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.theme-toggle{right:20px;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.3rem;padding:0;transition:transform .3s ease}
+.theme-toggle:hover{transform:rotate(180deg) scale(1.1)}
+.a11y-controls{right:80px;height:50px;display:flex;align-items:center;gap:2px;padding:0 6px;border-radius:25px}
+.a11y-controls button{min-width:40px;height:40px;border:none;border-radius:50%;background:transparent;color:var(--accent);font-size:16px;font-weight:700;cursor:pointer}
+.a11y-controls button:hover:not(:disabled){background:var(--tag-bg)}
+.a11y-controls button:disabled{opacity:.35;cursor:not-allowed}
 
-.header {
-  background: var(--card-bg); border-radius: var(--radius);
-  padding: clamp(15px, 3vw, 25px); box-shadow: var(--shadow);
-  margin-bottom: clamp(20px, 4vw, 40px);
-  display: flex; align-items: center; gap: clamp(10px, 2vw, 20px);
-  position: relative; animation: fadeInUp .6s ease; border: 1px solid var(--border);
-}
-.header img { height: clamp(40px, 8vw, 60px); width: auto; border-radius: 15px; }
-.header-text { flex: 1; min-width: 0; padding-right: 160px; }
-.greeting { font-size: clamp(.85rem, 2.5vw, 1rem); color: var(--accent); font-weight: 600; margin-bottom: 4px; }
-.header-text h1 { font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1.3; }
-.header-text p { margin: 5px 0 10px; color: var(--text-2); font-size: clamp(.9rem, 2.5vw, 1.1rem); }
-.tag {
-  display: inline-block; background: var(--tag-bg); color: var(--tag-text);
-  padding: 5px 14px; border-radius: 20px; font-size: clamp(.75rem, 2vw, .9rem);
-  font-weight: 600; border: 1px solid var(--border);
-}
-.header-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
-.tool-btn {
-  min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px;
-  background: var(--tag-bg); border: 1px solid var(--border); color: var(--accent);
-  cursor: pointer; font: inherit; font-size: 1rem; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; transition: transform .3s ease;
-}
-.tool-btn:disabled { opacity: .4; cursor: default; }
-#themeToggle { font-size: 1.2rem; }
-#themeToggle:hover { transform: rotate(180deg) scale(1.1); }
+h2{color:var(--accent);margin:clamp(25px,5vw,40px) 0 clamp(15px,3vw,25px);font-size:clamp(1.4rem,4vw,1.8rem);font-weight:700;animation:fadeInUp .6s ease;display:flex;align-items:center;gap:10px;padding:0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(200px,40vw,280px),1fr));gap:clamp(15px,3vw,25px);margin-bottom:clamp(20px,4vw,40px)}
+.card{background:var(--card-bg);padding:clamp(15px,3vw,25px);border-radius:var(--border-radius);box-shadow:var(--shadow);transition:all .3s ease;text-decoration:none;color:var(--text-primary);display:block;position:relative;animation:fadeInUp .6s ease;border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);overflow:hidden;font:inherit;text-align:left;width:100%}
+button.card{cursor:pointer}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-hover));transform:scaleX(0);transition:transform .3s ease}
+.card:hover::before{transform:scaleX(1)}
+.card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--shadow-hover);border-color:rgba(14,165,233,.3)}
+.card.recurrent{background:var(--recurrent-bg);border-left:4px solid var(--accent)}
+.card.reminder{background:var(--recurrent-bg);border-left:4px solid #f59e0b}
+.card.reminder h3{color:#d97706}
+.card h3{margin:0 0 clamp(8px,2vw,12px);font-size:clamp(1rem,3vw,1.2rem);color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:700}
+.card p{font-size:clamp(.85rem,2.5vw,.95rem);color:var(--text-link);line-height:1.5;font-weight:500}
+.card-link{color:inherit;text-decoration:none;display:block}
+.zoom-details-trigger{background:none;border:none;font:inherit;font-size:clamp(.75rem,2vw,.85rem);color:var(--text-link);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block;font-weight:600;padding:2px 0}
+.zoom-details-trigger:hover{color:var(--accent-hover)}
+.next-meeting{margin-top:10px;font-size:clamp(.8rem,2.5vw,.9rem);color:var(--text-link);font-weight:700;padding:8px 12px;background:rgba(14,165,233,.1);border-radius:10px;display:block;width:fit-content}
+.card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.meta-tag{font-size:.75rem;background:var(--tag-bg);color:var(--tag-text);padding:3px 8px;border-radius:6px;font-weight:600}
+.service-date-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--text-secondary);font-weight:600;font-size:.95rem}
+.service-badges{display:flex;flex-wrap:wrap;gap:10px}
+.service-badge{background:var(--tag-bg);color:var(--tag-text);padding:8px 14px;border-radius:12px;font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;border:1px solid var(--border-color)}
+.service-badge.today{background:#fef3c7;color:#92400e;border-color:#fcd34d;animation:pulse 2s infinite}
+.dark-mode .service-badge.today{background:rgba(251,191,36,.15);color:#fbbf24;border-color:rgba(251,191,36,.3)}
 
-.hero {
-  background: linear-gradient(135deg, #0369a1, #075985); color: #fff;
-  border-radius: var(--radius); padding: clamp(20px, 4vw, 32px);
-  margin-bottom: clamp(20px, 4vw, 40px); box-shadow: var(--shadow-hover); animation: fadeInUp .6s ease;
-}
-.hero.live { background: linear-gradient(135deg, #047857, #065f46); }
-.hero-label { font-size: .9rem; font-weight: 700; opacity: .9; letter-spacing: .03em; text-transform: uppercase; }
-.hero-title { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 800; line-height: 1.15; margin: 6px 0; }
-.hero-sub { font-size: clamp(1rem, 3vw, 1.2rem); opacity: .95; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
-.hero-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
-  padding: 12px 22px; border-radius: 14px; font: inherit; font-weight: 700; font-size: 1rem;
-  color: #fff; background: transparent; border: 2px solid rgba(255,255,255,.7); text-decoration: none; cursor: pointer;
-}
-.hero-btn:hover { background: rgba(255,255,255,.15); }
-.hero-btn.primary { background: #fff; color: #0f172a; border-color: #fff; font-size: 1.15rem; padding: 14px 28px; }
-.hero-btn.primary:hover { background: #e0f2fe; }
-.hero :focus-visible { outline-color: #fff; }
-.chip-content .link-btn { align-self: flex-start; margin-top: 4px; font-size: .78rem; }
+.events-compact{display:flex;gap:12px;overflow-x:auto;padding:10px 5px 15px;margin-bottom:30px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.event-chip{flex:0 0 auto;background:var(--event-chip-bg);padding:12px 16px;border-radius:15px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px rgba(14,165,233,.08);scroll-snap-align:start;min-width:220px;max-width:360px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);transition:all .3s ease}
+.event-chip:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(14,165,233,.15)}
+.notification-dot{width:10px;height:10px;background:var(--notification-dot);border-radius:50%;flex-shrink:0;animation:dotPulse 2s ease-in-out infinite}
+.chip-content{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.chip-content strong{font-size:.9rem;color:var(--event-chip-text);line-height:1.3}
+.chip-content span{font-size:.8rem;color:var(--event-chip-date)}
+.chip-location{font-size:.75rem;color:var(--text-secondary)}
+.chip-countdown{font-size:.75rem;color:var(--accent);font-weight:700;margin-top:2px}
+.events-empty{color:var(--text-secondary);padding:10px 5px}
+.events-hint{text-align:center;color:var(--text-secondary);font-size:.85rem;margin-top:-10px;margin-bottom:20px}
+.events-hint svg{animation:slideLeftRight 2s ease-in-out infinite;vertical-align:middle;margin-right:5px}
 
-h2 {
-  color: var(--accent); margin: clamp(25px, 5vw, 40px) 0 clamp(15px, 3vw, 25px);
-  font-size: clamp(1.4rem, 4vw, 1.8rem); padding: 0 5px;
-}
-.grid {
-  display: grid; gap: clamp(15px, 3vw, 25px); margin-bottom: clamp(20px, 4vw, 40px);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-}
-.card {
-  background: var(--card-bg); padding: clamp(15px, 3vw, 25px); border-radius: var(--radius);
-  box-shadow: var(--shadow); border: 1px solid var(--border); color: var(--text);
-  text-decoration: none; display: block; position: relative; overflow: hidden;
-  font: inherit; text-align: left; width: 100%;
-  transition: transform .3s ease, box-shadow .3s ease; animation: fadeInUp .6s ease;
-}
-button.card { cursor: pointer; }
-.card::before {
-  content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
-  transform: scaleX(0); transition: transform .3s ease;
-}
-.card:hover { transform: translateY(-6px) scale(1.02); box-shadow: var(--shadow-hover); }
-.card:hover::before { transform: scaleX(1); }
-.card.recurrent { background: var(--soft-bg); border-left: 4px solid var(--accent); }
-.card h3 { margin-bottom: 10px; font-size: clamp(1rem, 3vw, 1.2rem); color: var(--accent); }
-.card p { font-size: clamp(.85rem, 2.5vw, .95rem); color: var(--link); line-height: 1.5; font-weight: 500; }
-.card-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-.meta-tag { font-size: .75rem; background: var(--tag-bg); color: var(--tag-text); padding: 3px 8px; border-radius: 6px; font-weight: 600; }
-.next-meeting {
-  margin: 10px 0; font-size: clamp(.8rem, 2.5vw, .9rem); color: var(--link);
-  font-weight: 700; padding: 8px 12px; background: var(--tag-bg); border-radius: 10px; display: inline-block;
-}
-.link-btn {
-  background: none; border: none; font: inherit; font-size: .85rem; font-weight: 600;
-  color: var(--link); text-decoration: underline; cursor: pointer; margin-top: 8px; display: block;
-}
+footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-size:clamp(.75rem,2vw,.9rem);color:var(--footer-text);background:rgba(255,255,255,.55);backdrop-filter:blur(10px);border-radius:var(--border-radius);border:1px solid rgba(255,255,255,.4);box-shadow:0 4px 20px rgba(14,165,233,.1)}
+.dark-mode footer{background:rgba(15,23,42,.6);border-color:rgba(56,189,248,.15)}
+.footer-content{display:flex;flex-direction:column;align-items:center;gap:15px}
+.footer-tools-link{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--accent);color:#fff;text-decoration:none;border-radius:15px;font-weight:600;font-size:.85rem;transition:all .3s ease}
+.dark-mode .footer-tools-link{color:#0f172a}
+.footer-tools-link:hover{background:var(--accent-hover);transform:translateY(-2px)}
 
-.events { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px 15px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-.event-chip {
-  flex: 0 0 auto; background: var(--chip-bg); padding: 12px 16px; border-radius: 15px;
-  display: flex; align-items: flex-start; gap: 10px; min-width: 220px; max-width: 320px;
-  box-shadow: var(--shadow); border: 1px solid var(--border); scroll-snap-align: start;
+.modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(15,23,42,.6);justify-content:center;align-items:center;backdrop-filter:blur(6px)}
+.modal-content{background:var(--modal-bg);padding:clamp(20px,4vw,30px);border-radius:var(--border-radius);max-width:450px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--text-primary);animation:fadeInUp .4s ease;border:1px solid rgba(255,255,255,.4)}
+.modal-content p{margin-bottom:6px}
+.modal-content a{color:var(--accent);word-break:break-all;font-weight:600}
+.close-btn{background:none;border:none;font-size:1.8rem;color:var(--text-secondary);float:right;cursor:pointer;padding:4px 8px;border-radius:8px;line-height:1}
+.close-btn:hover{background:var(--tag-bg);color:var(--accent)}
+.copy-btn{margin:20px auto 0;background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff;border:none;padding:12px 24px;border-radius:12px;cursor:pointer;font-size:.95rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;min-width:180px}
+.dark-mode .copy-btn{color:#0f172a}
+.copy-btn:hover{transform:translateY(-2px)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:12px 24px;border-radius:25px;z-index:10001;font-weight:500;font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s ease}
+.dark-mode .toast{color:#0f172a}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#backToTop{position:fixed;bottom:20px;right:20px;width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;opacity:0;visibility:hidden;transition:all .3s ease;z-index:999}
+.dark-mode #backToTop{color:#0f172a}
+#backToTop.show{opacity:1;visibility:visible}
+@media (min-width:768px){#backToTop{display:none!important}}
+@media (max-width:768px){
+  .header{flex-direction:column;text-align:center;padding:20px 15px}
+  .header-text{width:100%}.tags{justify-content:center}
+  .grid{grid-template-columns:1fr}
+  .event-chip{min-width:200px;padding:10px 12px}
+  .a11y-controls{top:auto;bottom:20px;right:auto;left:20px}
 }
-.dot { width: 10px; height: 10px; margin-top: 5px; background: var(--dot); border-radius: 50%; flex-shrink: 0; animation: dotPulse 2s ease-in-out infinite; }
-.chip-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.chip-content strong { font-size: .9rem; line-height: 1.3; }
-.chip-content span, .chip-place { font-size: .8rem; color: var(--text-2); }
-.chip-countdown { font-size: .75rem; color: var(--accent); font-weight: 700; margin-top: 2px; }
-.events-hint { text-align: center; color: var(--text-2); font-size: .85rem; margin-bottom: 20px; }
-.events-hint svg { animation: nudge 2s ease-in-out infinite; vertical-align: middle; margin-right: 5px; }
-.empty { color: var(--text-2); padding: 10px 5px; }
-
-footer {
-  text-align: center; margin-top: clamp(40px, 6vw, 60px); padding: 25px 20px;
-  font-size: clamp(.75rem, 2vw, .9rem); color: var(--text-2);
-  background: var(--footer-bg); border-radius: var(--radius); border: 1px solid var(--border);
+@media (max-width:480px){
+  body{padding:15px 10px}
+  .card{padding:18px 15px}
+  .modal-content{padding:20px 15px;width:95%}
 }
-.footer-content { display: flex; flex-direction: column; align-items: center; gap: 15px; }
-.footer-tools-link {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--accent);
-  color: #fff; text-decoration: none; border-radius: 15px; font-weight: 600; font-size: .85rem;
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-:root[data-theme="dark"] .footer-tools-link { color: #0f172a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer-tools-link { color: #0f172a; } }
-.footer-tools-link:hover { background: var(--accent-hover); }
-
-dialog {
-  margin: auto; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--card-bg); color: var(--text); padding: clamp(20px, 4vw, 30px);
-  width: min(450px, 92%); box-shadow: 0 20px 60px rgba(0,0,0,.3);
-}
-dialog::backdrop { background: rgba(15,23,42,.6); backdrop-filter: blur(6px); }
-dialog h3 { color: var(--accent); margin-bottom: 12px; }
-dialog p { margin-bottom: 6px; word-break: break-word; }
-dialog a { color: var(--accent); font-weight: 600; }
-.close-btn {
-  float: right; background: none; border: none; font-size: 1.8rem; line-height: 1;
-  color: var(--text-2); cursor: pointer; padding: 4px 8px; border-radius: 8px;
-}
-.close-btn:hover { background: var(--tag-bg); color: var(--accent); }
-.copy-btn {
-  margin: 20px auto 0; display: flex; align-items: center; justify-content: center; gap: 8px;
-  min-width: 180px; padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer;
-  background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #fff; font-weight: 600; font-size: .95rem;
-}
-:root[data-theme="dark"] .copy-btn { color: #0f172a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .copy-btn { color: #0f172a; } }
-
-.toast {
-  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
-  background: var(--toast-bg); color: var(--toast-text); padding: 12px 24px; border-radius: 25px;
-  z-index: 10001; font-size: .9rem; opacity: 0; pointer-events: none; transition: all .3s ease;
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-#backToTop {
-  position: fixed; bottom: 20px; right: 20px; width: 48px; height: 48px; border: none; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #fff; font-size: 1.3rem;
-  cursor: pointer; opacity: 0; visibility: hidden; transition: all .3s ease; z-index: 999;
-}
-#backToTop.show { opacity: 1; visibility: visible; }
-@media (min-width: 768px) { #backToTop { display: none; } }
-
-@media (max-width: 768px) {
-  .header { flex-direction: column; text-align: center; padding: 50px 15px 20px; }
-  .header-text { padding-right: 0; width: 100%; }
-}
-@media (max-width: 480px) { body { padding: 15px 10px; } .event-chip { min-width: 200px; } }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
-<body>
+<body id="body">
+<button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
+<div class="a11y-controls" role="group" aria-label="Tamaño del texto">
+  <button id="fontDown" type="button" aria-label="Reducir tamaño del texto">A−</button>
+  <button id="fontReset" type="button" aria-label="Tamaño de texto normal">A</button>
+  <button id="fontUp" type="button" aria-label="Aumentar tamaño del texto">A+</button>
+</div>
+
 <div class="container">
-  <header class="header">
-    <div class="header-tools">
-      <button class="tool-btn" id="fontDown" type="button" aria-label="Reducir tamaño de letra" title="Letra más pequeña">A−</button>
-      <button class="tool-btn" id="fontUp" type="button" aria-label="Aumentar tamaño de letra" title="Letra más grande">A+</button>
-      <button class="tool-btn" id="themeToggle" type="button" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
-    </div>
+  <div class="header">
     <img src="general/logo.jpeg" alt="Logo del Tablero Digital Altos del Raco">
     <div class="header-text">
-      <div class="greeting" id="greeting"></div>
+      <div class="header-greeting" id="headerGreeting"></div>
       <h1>Tablero digital Altos del Raco</h1>
       <p>Bienvenidos al tablero digital de Altos del Raco</p>
-      <span class="tag" id="updatedTag"></span>
+      <div class="tags"><span class="tag">📅 Actualizado <span id="updatedDate"></span></span></div>
     </div>
-  </header>
+  </div>
 
-  <section class="hero" id="now" aria-live="polite" hidden></section>
+  <div class="grid" id="serviceReminder" style="display:none;"></div>
 
   <h2>📅 Próximos Eventos</h2>
-  <div class="events" id="events" tabindex="0" aria-label="Lista de próximos eventos"></div>
+  <div class="events-compact" id="eventsList"></div>
   <div class="events-hint" id="eventsHint">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     Desliza para ver más eventos
   </div>
 
-  <h2 id="filesTitle">📁 Archivos del mes</h2>
-  <div class="grid" id="monthlyFiles"></div>
+  <h2>📁 Archivos de <span id="monthName"></span></h2>
+  <div class="grid">
+    <a href="programas/VMC_2026.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Programa de la reunión de Vida y Ministerio Cristiano">🗓️ Programa reunión (VMC)</h3>
+      <p>Calendario · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
+    </a>
+    <a href="programas/Programa_predicacion_2026.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Programa de predicación del mes">🗓️ Programa de predicación</h3>
+      <p>Fechas y territorios · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
+    </a>
+    <a href="programas/Privilegios_2026.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Privilegios de servicio">🎤 Privilegios</h3>
+      <p>Audio · Video · Micrófonos · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
+    </a>
+    <a href="programas/discursos_2026.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Programa de discursos públicos">📢 Programa discursos</h3>
+      <p>Calendario de discursos · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 2026</span></div>
+    </a>
+  </div>
 
   <h2>📹 Reuniones Zoom</h2>
   <div class="grid">
     <div class="card recurrent">
-      <h3>🔗 Reuniones por Zoom</h3>
-      <p id="meetingSchedule"></p>
+      <a class="card-link" href="https://jworg.zoom.us/j/83830674412" target="_blank" rel="noopener">
+        <h3 title="Únete a las reuniones semanales por Zoom">🔗 Únete a las reuniones</h3>
+        <p>Martes 20:00 · Sábado 18:00</p>
+      </a>
       <div class="next-meeting" id="nextMeeting">Cargando...</div>
-      <a id="zoomJoin" class="link-btn" target="_blank" rel="noopener">Unirse a la reunión</a>
-      <button class="link-btn" id="openZoom" type="button">Ver ID y código de acceso</button>
+      <button type="button" class="zoom-details-trigger" id="openZoomDetails">Ver ID y código de acceso</button>
     </div>
   </div>
 
   <h2>📚 Archivos Generales</h2>
-  <div class="grid" id="generalFiles">
-    <button class="card" id="openTransfer" type="button">
-      <h3>💳 Datos de transferencia</h3>
+  <div class="grid">
+    <a href="general/Puntos_predicacion_publica.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Puntos bíblicos para la predicación pública">💬 Puntos para la Predicación Pública</h3>
+      <p>Documento · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
+    </a>
+    <a href="general/MAPA_ADR_2025_2.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Mapa con zonas de predicación 2025">🗺️ Mapa ADR</h3>
+      <p>Documento · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
+    </a>
+    <a href="general/grupos_predicacion.pdf" target="_blank" rel="noopener" class="card">
+      <h3 title="Grupos asignados para la predicación">👥 Grupos de Predicación</h3>
+      <p>Documento · PDF</p>
+      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
+    </a>
+    <button type="button" class="card" id="transferenciaCard" aria-haspopup="dialog">
+      <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
       <p>Cuenta bancaria · Copiar fácilmente</p>
       <div class="card-meta"><span class="meta-tag">💰 Donaciones</span></div>
     </button>
@@ -298,370 +245,320 @@ dialog a { color: var(--accent); font-weight: 600; }
 <button id="backToTop" aria-label="Volver al inicio">↑</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<dialog id="transferDialog" aria-labelledby="transferTitle">
-  <button class="close-btn" data-close aria-label="Cerrar">&times;</button>
-  <h3 id="transferTitle">Datos de Transferencia</h3>
-  <div id="transferBody"></div>
-  <button class="copy-btn" id="copyTransfer" type="button">📋 Copiar datos</button>
-</dialog>
+<div id="transferModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+  <div class="modal-content">
+    <button class="close-btn" type="button" data-close aria-label="Cerrar ventana de transferencia">&times;</button>
+    <h3 id="transferModalTitle" style="margin-top:0;color:var(--accent);">Datos de Transferencia</h3>
+    <p><strong>Banco:</strong> Banco de Chile</p>
+    <p><strong>Tipo de cuenta:</strong> Cuenta Vista</p>
+    <p><strong>Número de cuenta:</strong> 75225240</p>
+    <p><strong>RUT:</strong> 9.372.286-8</p>
+    <p><strong>Nombre:</strong> Jorge Barrera</p>
+    <p><strong>Correo:</strong> cuentas.altosdelraco@gmail.com</p>
+    <button class="copy-btn" id="copyData" type="button">📋 Copiar datos</button>
+  </div>
+</div>
 
-<dialog id="zoomDialog" aria-labelledby="zoomTitle">
-  <button class="close-btn" data-close aria-label="Cerrar">&times;</button>
-  <h3 id="zoomTitle">Datos Acceso Zoom</h3>
-  <div id="zoomBody"></div>
-  <button class="copy-btn" id="copyZoom" type="button">📋 Copiar todo</button>
-</dialog>
+<div id="zoomModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+  <div class="modal-content">
+    <button class="close-btn" type="button" data-close aria-label="Cerrar ventana de Zoom">&times;</button>
+    <h3 id="zoomModalTitle" style="margin-top:0;color:var(--accent);">Datos Acceso Zoom</h3>
+    <p><strong>Enlace:</strong> <a href="https://jworg.zoom.us/j/83830674412" target="_blank" rel="noopener">jworg.zoom.us/j/83830674412</a></p>
+    <p><strong>ID de reunión:</strong> 838 3067 4412</p>
+    <p><strong>Código de acceso:</strong> 306868</p>
+    <button class="copy-btn" id="copyZoomData" type="button">📋 Copiar todo</button>
+  </div>
+</div>
 
 <script>
 // ============================================================
-// CONFIG: lo único que normalmente hay que editar cada mes
+// CONFIGURACIÓN: lo único que hay que editar cada mes
 // ============================================================
 const CONFIG = {
-  updated: '2026-12-05',
-  month: 'Diciembre',
-
-  // Minutos antes de la reunión en que aparece el botón "Unirse ahora"
-  joinWindowMin: 30,
-
-  // Reuniones semanales (day: 0=dom ... 6=sáb). "durationMin" = cuánto se considera "en curso"
-  meetings: [
-    { day: 2, hour: 20, minute: 0, durationMin: 120 },
-    { day: 6, hour: 18, minute: 0, durationMin: 120 }
-  ],
-
-  zoom: { url: 'https://jworg.zoom.us/j/83830674412', id: '838 3067 4412', code: '306868' },
-
-  bank: {
-    'Banco': 'Banco de Chile',
-    'Tipo de cuenta': 'Cuenta Vista',
-    'Número de cuenta': '75225240',
-    'RUT': '9.372.286-8',
-    'Nombre': 'Jorge Barrera',
-    'Correo': 'cuentas.altosdelraco@gmail.com'
-  },
-
-  // Eventos: los vencidos se ocultan solos. "end" es opcional.
-  events: [
-    { date: '2026-12-29', end: '2027-01-03', title: 'Visita a la congregación del superintendente de circuito',
-      label: 'mar, 29 de dic de 2026 – dom, 3 de ene de 2027', place: 'Altos del Raco - Puente Alto' },
-    { date: '2027-02-13', title: 'Asamblea de circuito con el superintendente de circuito',
-      label: 'sáb, 13 de feb de 2027 · Todo el día', place: 'Puente Alto' },
-    { date: '2027-03-22', title: 'Conmemoración', label: 'lun, 22 de mar de 2027 · Todo el día' }
-  ],
-
-  monthlyFiles: [
-    { href: 'programas/VMC_2026.pdf', icon: '🗓️', title: 'Programa reunión (VMC)', desc: 'Calendario · PDF', year: '2026' },
-    { href: 'programas/Programa_predicacion_2026.pdf', icon: '🗓️', title: 'Programa de predicación', desc: 'Fechas y territorios · PDF', year: '2026' },
-    { href: 'programas/Privilegios_2026.pdf', icon: '🎤', title: 'Privilegios', desc: 'Audio · Video · Micrófonos · PDF', year: '2026' },
-    { href: 'programas/discursos_2026.pdf', icon: '📢', title: 'Programa discursos', desc: 'Calendario de discursos · PDF', year: '2026' }
-  ],
-
-  generalFiles: [
-    { href: 'general/Puntos_predicacion_publica.pdf', icon: '💬', title: 'Puntos para la Predicación Pública', desc: 'Documento · PDF' },
-    { href: 'general/MAPA_ADR_2025_2.pdf', icon: '🗺️', title: 'Mapa ADR', desc: 'Documento · PDF' },
-    { href: 'general/grupos_predicacion.pdf', icon: '👥', title: 'Grupos de Predicación', desc: 'Documento · PDF' }
+  actualizado: '05-12-2026',
+  mes: 'Diciembre',
+  // start/end en formato AAAA-MM-DD. "end" es opcional (si no hay, dura un solo día).
+  eventos: [
+    { titulo: 'Visita a la congregación del superintendente de circuito',
+      start: '2026-12-29', end: '2027-01-03',
+      texto: 'mar, 29 de dic de 2026 – dom, 3 de ene de 2027',
+      lugar: 'Altos del Raco - Puente Alto' },
+    { titulo: 'Asamblea de circuito con el superintendente de circuito',
+      start: '2027-02-13',
+      texto: 'sáb, 13 de feb de 2027 · Todo el día',
+      lugar: 'Puente Alto' },
+    { titulo: 'Conmemoración',
+      start: '2027-03-22',
+      texto: 'lun, 22 de mar de 2027 · Todo el día',
+      lugar: '' }
   ]
 };
 
 // ============================================================
-// Utilidades
+// UTILIDADES (fechas siempre en hora local)
 // ============================================================
-const $ = id => document.getElementById(id);
-const LOCALE = 'es-CL';
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const mod = (n, m) => ((n % m) + m) % m;
+const DAY_MS = 86400000;
+function parseLocal(str) { return new Date(str + 'T00:00:00'); }
+function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function daysBetween(a, b) { return Math.round((a - b) / DAY_MS); } // robusto ante cambio de hora
 
-// Fecha local (evita el desfase UTC de new Date('YYYY-MM-DD'))
-function parseLocalDate(str) {
-  const [y, m, d] = str.split('-').map(Number);
-  return new Date(y, m - 1, d);
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
 }
-function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
-// Índice de día independiente del horario de verano
-function dayIndex(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-const fmtLong = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
-const fmtShort = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
+function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
 // ============================================================
-// Tema
+// SALUDO
 // ============================================================
-const root = document.documentElement;
-const themeBtn = $('themeToggle');
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-function isDark() {
-  const t = root.dataset.theme;
-  return t ? t === 'dark' : darkQuery.matches;
-}
-function paintThemeIcon() { themeBtn.textContent = isDark() ? '☀️' : '🌙'; }
-themeBtn.addEventListener('click', () => {
-  const next = isDark() ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch (e) {}
-  paintThemeIcon();
-});
-darkQuery.addEventListener?.('change', paintThemeIcon);
-
-// Tamaño de letra (4 niveles, se recuerda en el dispositivo)
-const FS = [1, 1.15, 1.3, 1.5];
-let fsI = 0;
-try { fsI = +(localStorage.getItem('fs') || 0) || 0; } catch (e) {}
-function applyFs(i) {
-  fsI = Math.max(0, Math.min(FS.length - 1, i));
-  root.style.setProperty('--fs', FS[fsI]);
-  $('fontDown').disabled = fsI === 0;
-  $('fontUp').disabled = fsI === FS.length - 1;
-  try { localStorage.setItem('fs', fsI); } catch (e) {}
-}
-$('fontDown').addEventListener('click', () => applyFs(fsI - 1));
-$('fontUp').addEventListener('click', () => applyFs(fsI + 1));
-
-// ============================================================
-// Reuniones: una sola fuente de verdad
-// ============================================================
-// Devuelve la próxima reunión que aún no ha terminado.
-function getNextMeeting(now = new Date()) {
-  let best = null;
-  for (let offset = 0; offset < 8; offset++) {
-    const day = startOfDay(now);
-    day.setDate(day.getDate() + offset);
-    for (const m of CONFIG.meetings) {
-      if (day.getDay() !== m.day) continue;
-      const start = new Date(day); start.setHours(m.hour, m.minute, 0, 0);
-      const end = new Date(start.getTime() + m.durationMin * 60000);
-      if (end > now && (!best || start < best.start)) {
-        best = { day, start, end, dow: m.day, hour: m.hour, minute: m.minute, isToday: offset === 0 };
-      }
-    }
-    if (best) break;
-  }
-  return best;
-}
-
-// ============================================================
-// Render
-// ============================================================
-function renderGreeting() {
+function actualizarSaludo() {
   const h = new Date().getHours();
-  $('greeting').textContent =
+  document.getElementById('headerGreeting').textContent =
     h >= 6 && h < 12 ? 'Buenos días, hermanos 👋' :
     h >= 12 && h < 19 ? 'Buenas tardes, hermanos 🌤️' : 'Buenas noches, hermanos 🌙';
 }
 
-function renderStatic() {
-  $('updatedTag').textContent = '📅 Actualizado ' + fmtShort.format(parseLocalDate(CONFIG.updated)).replace(/\//g, '-');
-  $('filesTitle').textContent = `📁 Archivos de ${CONFIG.month}`;
+// ============================================================
+// EVENTOS (los pasados se ocultan solos)
+// ============================================================
+function renderEventos() {
+  const today = startOfToday();
+  const list = document.getElementById('eventsList');
+  const vigentes = CONFIG.eventos.filter(e => daysBetween(parseLocal(e.end || e.start), today) >= 0);
 
-  $('monthlyFiles').innerHTML = CONFIG.monthlyFiles.map(f => `
-    <a href="${esc(f.href)}" target="_blank" rel="noopener" class="card">
-      <h3>${f.icon} ${esc(f.title)}</h3><p>${esc(f.desc)}</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📅 ${esc(f.year)}</span></div>
-    </a>`).join('');
+  list.innerHTML = '';
+  document.getElementById('eventsHint').style.display = vigentes.length > 1 ? '' : 'none';
 
-  $('generalFiles').insertAdjacentHTML('afterbegin', CONFIG.generalFiles.map(f => `
-    <a href="${esc(f.href)}" target="_blank" rel="noopener" class="card">
-      <h3>${f.icon} ${esc(f.title)}</h3><p>${esc(f.desc)}</p>
-      <div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">📌 Permanente</span></div>
-    </a>`).join(''));
-
-  const dayNames = d => cap(new Intl.DateTimeFormat(LOCALE, { weekday: 'long' }).format(new Date(2026, 0, 4 + d)));
-  $('meetingSchedule').textContent = CONFIG.meetings
-    .map(m => `${dayNames(m.day)} ${String(m.hour).padStart(2, '0')}:${String(m.minute).padStart(2, '0')}`).join(' · ');
-
-  $('zoomJoin').href = CONFIG.zoom.url;
-  $('zoomBody').innerHTML = `
-    <p><strong>Enlace:</strong> <a href="${esc(CONFIG.zoom.url)}" target="_blank" rel="noopener">${esc(CONFIG.zoom.url.replace('https://', ''))}</a></p>
-    <p><strong>ID de reunión:</strong> ${esc(CONFIG.zoom.id)}</p>
-    <p><strong>Código de acceso:</strong> ${esc(CONFIG.zoom.code)}</p>`;
-  $('transferBody').innerHTML = Object.entries(CONFIG.bank)
-    .map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('');
-}
-
-function countdownText(start, end, today) {
-  if (end && today > end) return null;                           // vencido
-  if (end && today >= start) return ['🔥 ¡En curso!', true];
-  const days = Math.round((startOfDay(start) - today) / 86400000);
-  if (days === 0) return ['🔥 ¡HOY!', true];
-  if (days === 1) return ['⏰ Mañana', false];
-  if (days <= 7) return [`📅 En ${days} días`, false];
-  if (days <= 30) { const w = Math.floor(days / 7); return [`📅 En ${w} semana${w > 1 ? 's' : ''}`, false]; }
-  const mo = Math.max(1, Math.round(days / 30.44));
-  return [`📅 En ${mo} mes${mo > 1 ? 'es' : ''}`, false];
-}
-
-function renderEvents() {
-  const today = startOfDay(new Date());
-  const items = CONFIG.events
-    .map(e => ({ e, start: parseLocalDate(e.date), end: e.end ? parseLocalDate(e.end) : null }))
-    .map(x => ({ ...x, cd: countdownText(x.start, x.end || x.start, today) }))
-    .filter(x => x.cd)
-    .sort((a, b) => a.start - b.start);
-
-  $('events').innerHTML = items.length ? items.map(({ e, cd }) => `
-    <div class="event-chip">
-      <div class="dot" aria-hidden="true"></div>
-      <div class="chip-content">
-        <strong>${esc(e.title)}</strong>
-        <span>${esc(e.label)}</span>
-        ${e.place ? `<div class="chip-place">📍 ${esc(e.place)}</div>` : ''}
-        <div class="chip-countdown"${cd[1] ? ' style="color:var(--dot)"' : ''}>${cd[0]}</div>
-        <button class="link-btn" type="button" data-ics="${CONFIG.events.indexOf(e)}">📆 Agregar al calendario</button>
-      </div>
-    </div>`).join('') : '<p class="empty">No hay eventos próximos por ahora.</p>';
-  $('eventsHint').hidden = items.length < 2;
-}
-
-function renderMeetings() {
-  const next = getNextMeeting();
-  if (!next) { $('nextMeeting').textContent = '📅 Sin reuniones programadas'; return; }
-  const time = `${String(next.hour).padStart(2, '0')}:${String(next.minute).padStart(2, '0')}`;
-  $('nextMeeting').textContent = next.isToday
-    ? `📅 Próxima reunión: Hoy a las ${time}`
-    : `📅 Próxima reunión: ${cap(fmtLong.format(next.day))} a las ${time}`;
-}
-
-// Tarjeta principal: cambia según la hora
-function renderNow() {
-  const el = $('now'), next = getNextMeeting();
-  if (!next) { el.hidden = true; return; }
-  const now = new Date();
-  const mins = Math.ceil((next.start - now) / 60000);
-  const live = mins <= CONFIG.joinWindowMin;
-  const time = `${String(next.hour).padStart(2, '0')}:${String(next.minute).padStart(2, '0')}`;
-  const dayName = cap(new Intl.DateTimeFormat(LOCALE, { weekday: 'long' }).format(next.day));
-  const when = next.isToday ? `Hoy · ${time}` : `${cap(fmtLong.format(next.day))} · ${time}`;
-
-  let label, big, sub;
-  if (mins <= 0) { label = '🔴 En curso ahora'; big = `Reunión del ${dayName.toLowerCase()}`; sub = `Comenzó a las ${time}`; }
-  else if (live) { label = '⏰ Comienza pronto'; big = `En ${mins} min`; sub = when; }
-  else {
-    label = '📅 Próxima reunión'; big = when;
-    const days = Math.round((startOfDay(next.start) - startOfDay(now)) / 86400000);
-    sub = mins < 60 ? `Faltan ${mins} min`
-        : days === 0 ? `Faltan ${Math.floor(mins / 60)} h ${mins % 60} min`
-        : days === 1 ? 'Mañana' : `En ${days} días`;
+  if (!vigentes.length) {
+    list.innerHTML = '<p class="events-empty">No hay eventos próximos por ahora.</p>';
+    return;
   }
 
-  const prog = CONFIG.monthlyFiles[0];   // acceso rápido al primer archivo del mes
-  el.className = 'hero' + (live ? ' live' : '');
-  el.innerHTML = `
-    <div class="hero-label">${label}</div>
-    <div class="hero-title">${esc(big)}</div>
-    <div class="hero-sub">${esc(sub)}</div>
-    <div class="hero-actions">
-      ${live ? `<a class="hero-btn primary" href="${esc(CONFIG.zoom.url)}" target="_blank" rel="noopener">🎥 Unirse ahora</a>` : ''}
-      <button class="hero-btn" type="button" data-zoom>🔑 ID y código</button>
-      ${!live && prog ? `<a class="hero-btn" href="${esc(prog.href)}" target="_blank" rel="noopener">${prog.icon} ${esc(prog.title)}</a>` : ''}
-    </div>`;
-  el.hidden = false;
-}
+  vigentes.forEach(e => {
+    const start = daysBetween(parseLocal(e.start), today);
+    const end = daysBetween(parseLocal(e.end || e.start), today);
+    let cd;
+    if (start <= 0 && end >= 0) cd = start === 0 ? '🔥 ¡HOY!' : '🔥 En curso';
+    else if (start === 1) cd = '⏰ Mañana';
+    else if (start <= 7) cd = `📅 En ${start} días`;
+    else if (start <= 30) { const w = Math.floor(start / 7); cd = `📅 En ${w} semana${w > 1 ? 's' : ''}`; }
+    else { const m = Math.floor(start / 30); cd = `📅 En ${m} mes${m > 1 ? 'es' : ''}`; }
 
-function refresh() { renderGreeting(); renderEvents(); renderMeetings(); renderNow(); }
-
-// ============================================================
-// Modales (<dialog>) y copiar
-// ============================================================
-const toastEl = $('toast');
-let toastTimer;
-function showToast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
-}
-
-function bindDialog(openBtnId, dialogId) {
-  const dlg = $(dialogId);
-  const opener = $(openBtnId);
-  opener.addEventListener('click', () => { dlg._from = null; dlg.showModal(); });
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });       // clic en el fondo
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => { const f = dlg._from; (f && f.isConnected ? f : opener).focus({ preventScroll: true }); });
-}
-bindDialog('openTransfer', 'transferDialog');
-bindDialog('openZoom', 'zoomDialog');
-
-// Abrir el modal de Zoom desde la tarjeta principal
-$('now').addEventListener('click', e => {
-  const b = e.target.closest('[data-zoom]');
-  if (b) { const dlg = $('zoomDialog'); dlg._from = b; dlg.showModal(); }
-});
-
-// Agregar evento al calendario (.ics)
-const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-function downloadICS(ev) {
-  const start = parseLocalDate(ev.date);
-  const endEx = parseLocalDate(ev.end || ev.date); endEx.setDate(endEx.getDate() + 1);   // fin exclusivo
-  const t = x => String(x).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
-  const hash = Math.abs([...ev.title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0));
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altos del Raco//Tablero//ES', 'BEGIN:VEVENT',
-    `UID:${ev.date}-${hash}@altosdelraco`,
-    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
-    `DTSTART;VALUE=DATE:${ymd(start)}`, `DTEND;VALUE=DATE:${ymd(endEx)}`, `SUMMARY:${t(ev.title)}`];
-  if (ev.place) lines.push(`LOCATION:${t(ev.place)}`);
-  lines.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Recordatorio', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
-  a.download = 'evento-' + ev.date + '.ics';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast('📆 Evento listo para tu calendario');
-}
-$('events').addEventListener('click', e => {
-  const b = e.target.closest('[data-ics]');
-  if (b) downloadICS(CONFIG.events[+b.dataset.ics]);
-});
-
-async function copyText(text) {
-  try {
-    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
-  } catch (e) {}
-  // Fallback para contextos no seguros o navegadores antiguos
-  const ta = document.createElement('textarea');
-  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-  document.body.appendChild(ta); ta.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch (e) {}
-  ta.remove();
-  return ok;
-}
-
-function bindCopy(btnId, getText, okMsg) {
-  const btn = $(btnId);
-  const original = btn.innerHTML;
-  btn.addEventListener('click', async () => {
-    const ok = await copyText(getText());
-    btn.innerHTML = ok ? '✅ ¡Copiado!' : '⚠️ Error';
-    showToast(ok ? okMsg : '⚠️ No se pudo copiar');
-    setTimeout(() => { btn.innerHTML = original; }, 2000);
+    const chip = document.createElement('div');
+    chip.className = 'event-chip';
+    chip.innerHTML = `
+      <div class="notification-dot" aria-hidden="true"></div>
+      <div class="chip-content">
+        <strong></strong><span></span>
+        <div class="chip-location"></div>
+        <div class="chip-countdown"></div>
+      </div>`;
+    chip.querySelector('strong').textContent = e.titulo;
+    chip.querySelector('span').textContent = e.texto;
+    if (e.lugar) chip.querySelector('.chip-location').textContent = '📍 ' + e.lugar;
+    chip.querySelector('.chip-countdown').textContent = cd;
+    list.appendChild(chip);
   });
 }
-bindCopy('copyTransfer',
-  () => Object.entries(CONFIG.bank).map(([k, v]) => `${k}: ${v}`).join('\n'),
+
+// ============================================================
+// GRUPOS DE LIMPIEZA / HOSPITALIDAD
+// ============================================================
+const BASE_TUESDAY = parseLocal('2026-02-24');  // martes, limpieza grupo 3
+const BASE_CLEANING_GROUP = 3;
+const BASE_SATURDAY = parseLocal('2026-02-21'); // sábado, hospitalidad grupo 2
+const BASE_HOSPITALITY_GROUP = 2;
+const mod5 = n => ((n % 5) + 5) % 5;
+
+function calculateCleaningGroup(date) {
+  // Cada reunión (martes y sábado) avanza un grupo
+  const weeks = Math.floor(daysBetween(date, BASE_TUESDAY) / 7);
+  const meetings = weeks * 2 + (date.getDay() === 6 ? 1 : 0);
+  return mod5(BASE_CLEANING_GROUP - 1 + meetings) + 1;
+}
+function calculateHospitalityGroup(date) {
+  // Mismo comportamiento que antes: avanza 2 grupos por semana
+  const weeks = Math.round(daysBetween(date, BASE_SATURDAY) / 7);
+  return mod5(BASE_HOSPITALITY_GROUP - 1 + weeks * 2) + 1;
+}
+
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function formatDate(d) { return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; }
+
+function findNextMeetingDay() {
+  const d = startOfToday();
+  while (d.getDay() !== 2 && d.getDay() !== 6) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function updateServiceReminder() {
+  const next = findNextMeetingDay();
+  const isToday = next.getTime() === startOfToday().getTime();
+  const isSaturday = next.getDay() === 6;
+  const cls = isToday ? 'today' : '';
+
+  const box = document.getElementById('serviceReminder');
+  box.innerHTML = `
+    <div class="card reminder">
+      <h3>📋 Próximo servicio</h3>
+      <div class="service-date-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>${formatDate(next)} ${isToday ? '<span style="color:#d97706;font-weight:700;">(HOY)</span>' : ''}</span>
+      </div>
+      <div class="service-badges">
+        <div class="service-badge ${cls}"><span aria-hidden="true">🧹</span> Limpieza: Grupo ${calculateCleaningGroup(next)}</div>
+        ${isSaturday ? `<div class="service-badge ${cls}"><span aria-hidden="true">🤝</span> Hospitalidad: Grupo ${calculateHospitalityGroup(next)}</div>` : ''}
+      </div>
+    </div>`;
+  box.style.display = '';
+}
+
+function getNextMeetingText() {
+  const now = new Date();
+  const day = now.getDay();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (day === 6 && mins < 18 * 60) return 'Hoy a las 18:00';
+  if (day === 2 && mins < 20 * 60) return 'Hoy a las 20:00';
+
+  let add;
+  if (day < 2) add = 2 - day;
+  else if (day < 6) add = 6 - day;
+  else add = 2 + (7 - day);
+
+  const next = new Date(now);
+  next.setDate(now.getDate() + add);
+  const f = next.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'short' });
+  return `${f.charAt(0).toUpperCase() + f.slice(1)} a las ${next.getDay() === 6 ? '18:00' : '20:00'}`;
+}
+
+function refreshAll() {
+  actualizarSaludo();
+  document.getElementById('nextMeeting').textContent = `📅 Próxima reunión: ${getNextMeetingText()}`;
+  updateServiceReminder();
+  renderEventos();
+}
+
+// ============================================================
+// TEMA (claro / oscuro / automático)
+// ============================================================
+const body = document.getElementById('body');
+const themeToggle = document.getElementById('themeToggle');
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+function paintTheme(dark) {
+  body.classList.toggle('dark-mode', dark);
+  themeToggle.textContent = dark ? '☀️' : '🌙';
+}
+const savedTheme = load('theme');
+paintTheme(savedTheme ? savedTheme === 'dark' : mq.matches);
+mq.addEventListener && mq.addEventListener('change', e => { if (!load('theme')) paintTheme(e.matches); });
+themeToggle.addEventListener('click', () => {
+  const dark = !body.classList.contains('dark-mode');
+  paintTheme(dark);
+  store('theme', dark ? 'dark' : 'light');
+});
+
+// ============================================================
+// TAMAÑO DE LETRA
+// ============================================================
+const FONT_STEPS = [0.875, 1, 1.125, 1.25, 1.5];
+let fontIndex = 1;
+const savedFont = parseInt(load('fontIndex'), 10);
+if (!isNaN(savedFont) && savedFont >= 0 && savedFont < FONT_STEPS.length) fontIndex = savedFont;
+
+function applyFontSize(i) {
+  fontIndex = Math.max(0, Math.min(FONT_STEPS.length - 1, i));
+  document.documentElement.style.fontSize = (FONT_STEPS[fontIndex] * 100) + '%';
+  document.getElementById('fontDown').disabled = fontIndex === 0;
+  document.getElementById('fontUp').disabled = fontIndex === FONT_STEPS.length - 1;
+  store('fontIndex', fontIndex);
+}
+document.getElementById('fontDown').addEventListener('click', () => applyFontSize(fontIndex - 1));
+document.getElementById('fontUp').addEventListener('click', () => applyFontSize(fontIndex + 1));
+document.getElementById('fontReset').addEventListener('click', () => applyFontSize(1));
+applyFontSize(fontIndex);
+
+// ============================================================
+// VOLVER ARRIBA
+// ============================================================
+const backToTop = document.getElementById('backToTop');
+window.addEventListener('scroll', () => backToTop.classList.toggle('show', window.scrollY > 300));
+backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ============================================================
+// MODALES (foco, Escape, clic fuera)
+// ============================================================
+let lastFocus = null;
+let openModalEl = null;
+
+function openModal(modal, trigger) {
+  lastFocus = trigger;
+  openModalEl = modal;
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  modal.querySelector('[data-close]').focus();
+}
+function closeModal() {
+  if (!openModalEl) return;
+  openModalEl.style.display = 'none';
+  openModalEl = null;
+  document.body.style.overflow = '';
+  if (lastFocus) lastFocus.focus();
+}
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+  m.querySelector('[data-close]').addEventListener('click', closeModal);
+});
+document.addEventListener('keydown', e => {
+  if (!openModalEl) return;
+  if (e.key === 'Escape') return closeModal();
+  if (e.key === 'Tab') { // mantener el foco dentro del modal
+    const f = openModalEl.querySelectorAll('button, a[href]');
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+const transferBtn = document.getElementById('transferenciaCard');
+transferBtn.addEventListener('click', () => openModal(document.getElementById('transferModal'), transferBtn));
+const zoomBtn = document.getElementById('openZoomDetails');
+zoomBtn.addEventListener('click', () => openModal(document.getElementById('zoomModal'), zoomBtn));
+
+function setupCopy(btnId, text, okMsg) {
+  const btn = document.getElementById(btnId);
+  const original = btn.innerHTML;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.innerHTML = '✅ ¡Copiado!';
+      showToast(okMsg);
+      setTimeout(() => (btn.innerHTML = original), 2000);
+    } catch (e) {
+      btn.innerHTML = '⚠️ Error';
+      showToast('⚠️ Error al copiar');
+      setTimeout(() => (btn.innerHTML = original), 2500);
+    }
+  });
+}
+setupCopy('copyData',
+  'Banco: Banco de Chile\nTipo de cuenta: Cuenta Vista\nNúmero de cuenta: 75225240\nRUT: 9.372.286-8\nNombre: Jorge Barrera\nCorreo: cuentas.altosdelraco@gmail.com',
   '✅ Datos de transferencia copiados');
-bindCopy('copyZoom',
-  () => `Enlace: ${CONFIG.zoom.url}\nID de reunión: ${CONFIG.zoom.id}\nCódigo de acceso: ${CONFIG.zoom.code}`,
+setupCopy('copyZoomData',
+  'Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868',
   '✅ Datos de Zoom copiados');
 
 // ============================================================
-// Volver arriba
+// INICIO
 // ============================================================
-const topBtn = $('backToTop');
-window.addEventListener('scroll', () => topBtn.classList.toggle('show', window.scrollY > 300), { passive: true });
-topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-// ============================================================
-// Inicio
-// ============================================================
-paintThemeIcon();
-applyFs(fsI);
-renderStatic();
-refresh();
-setInterval(refresh, 5 * 60 * 1000);
-setInterval(renderNow, 30 * 1000);   // la tarjeta principal se actualiza más seguido                                   // por si la pestaña queda abierta
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+document.getElementById('updatedDate').textContent = CONFIG.actualizado;
+document.getElementById('monthName').textContent = CONFIG.mes;
+refreshAll();
+setInterval(refreshAll, 60000);
 </script>
 </body>
 </html>
