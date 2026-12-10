@@ -20,7 +20,6 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .container{max-width:900px;margin:auto}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 
-/* ---------- LOGIN ---------- */
 .login-wrap{display:flex;min-height:90vh;align-items:center;justify-content:center}
 .login-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:40px 30px;width:100%;max-width:400px;animation:fadeInUp .5s ease;text-align:center}
 .login-icon{width:56px;height:56px;border-radius:50%;background:rgba(3,105,161,.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 18px}
@@ -37,7 +36,6 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;color:var(--text-sec);text-decoration:none;font-size:.85rem;font-weight:600}
 .back-link:hover{color:var(--accent)}
 
-/* ---------- PANEL ---------- */
 .panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 24px;margin-bottom:28px;animation:fadeInUp .5s ease;flex-wrap:wrap}
 .panel-header h1{font-size:1.2rem;display:flex;align-items:center;gap:10px}
 .btn-ghost{background:transparent;color:var(--text-sec);border:1px solid var(--border);padding:9px 16px;border-radius:12px;font-size:.85rem}
@@ -54,7 +52,6 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .drop-zone strong{display:block;margin-bottom:4px;color:var(--text)}
 .file-selected{margin-top:10px;font-size:.85rem;color:var(--ok);font-weight:600;display:none}
 
-/* ---------- LISTA ---------- */
 .doc-row{display:flex;align-items:center;gap:14px;padding:14px 6px;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .doc-row:last-child{border-bottom:none}
 .doc-icon{width:42px;height:42px;border-radius:12px;background:rgba(3,105,161,.1);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
@@ -63,7 +60,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .doc-info span{font-size:.8rem;color:var(--text-sec)}
 .doc-actions{display:flex;gap:8px}
 .btn-sm{padding:8px 14px;border-radius:10px;font-size:.8rem}
-.btn-view{background:rgba(3,105,161,.1);color:var(--accent)}
+.btn-view{background:rgba(3,105,161,.1);color:var(--accent);text-decoration:none}
 .btn-view:hover{background:rgba(3,105,161,.2)}
 .btn-del{background:rgba(244,63,94,.1);color:var(--danger)}
 .btn-del:hover{background:rgba(244,63,94,.2)}
@@ -77,7 +74,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
+<!-- LOGIN -->
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <a href="index.html" class="back-link">← Volver al tablero</a>
@@ -87,14 +84,14 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
     <form id="loginForm">
       <div class="field">
         <label for="pass">Contraseña</label>
-        <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password" required autofocus>
+        <input type="password" id="pass" placeholder="••••••••" autocomplete="new-password" required autofocus>
       </div>
       <button type="submit" class="btn btn-primary" id="loginBtn" disabled>🔓 Ingresar</button>
     </form>
   </div>
 </div>
 
-<!-- ============ PANEL ============ -->
+<!-- PANEL -->
 <div id="panelView" class="container hidden">
   <div class="panel-header">
     <h1>🛠️ Administrar tablero</h1>
@@ -157,21 +154,20 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  // ============================================================
-  // CONFIGURACIÓN
-  // ============================================================
+  console.log('✅ DOM listo');
+  
   const SUPABASE_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
-  const ADMIN_EMAIL = 'admin@altosdelraco.cl'; 
+  const ADMIN_EMAIL = 'admin@altosdelraco.cl';
   
-  // Verificar que Supabase cargó
   if (!window.supabase) {
-    alert('Error: No se pudo cargar Supabase. Revisa tu conexión o el script.');
+    alert('❌ Error: Supabase no cargó');
     return;
   }
+  
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  console.log('✅ Supabase cliente creado');
 
-  // Referencias directas al DOM (sin atajos)
   const loginView = document.getElementById('loginView');
   const panelView = document.getElementById('panelView');
   const loginForm = document.getElementById('loginForm');
@@ -179,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginBtn = document.getElementById('loginBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const toastEl = document.getElementById('toast');
+  const docList = document.getElementById('docList');
 
   function toast(msg, isError) {
     toastEl.textContent = msg;
@@ -186,56 +183,52 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => toastEl.classList.remove('show'), 3000);
   }
 
-  // ============================================================
-  // VISTAS (login ↔ panel)
-  // ============================================================
   async function refreshView() {
-    const { data: { session } } = await supabase.auth.getSession();
-    loginView.style.display = session ? 'none' : 'flex';
-    panelView.style.display = session ? 'block' : 'none';
-    if (session) loadDocs();
-  }
-  supabase.auth.onAuthStateChange(() => refreshView());
-  refreshView(); // Llamada inicial
-
-  // ============================================================
-  // LOGIN (Lógica robusta del botón)
-  // ============================================================
-  function checkPass() {
-    if (passInput.value.trim().length > 0) {
-      loginBtn.disabled = false;
+    console.log('🔄 Verificando sesión...');
+    const { data: { session }, error } = await supabase.auth.getSession();
+    console.log('Sesión:', session, 'Error:', error);
+    
+    if (session) {
+      loginView.classList.add('hidden');
+      panelView.classList.remove('hidden');
+      console.log('✅ Sesión activa, cargando documentos...');
+      await loadDocs();
     } else {
-      loginBtn.disabled = true;
+      loginView.classList.remove('hidden');
+      panelView.classList.add('hidden');
     }
   }
-  
-  // Escuchar todos los eventos posibles
-  passInput.addEventListener('input', checkPass);
-  passInput.addEventListener('change', checkPass);
-  passInput.addEventListener('keyup', checkPass);
-  
-  // Chequeo inicial por si el navegador autocompletó
-  setTimeout(checkPass, 100);
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    console.log('🔔 Auth state change:', event, session);
+    refreshView();
+  });
+
+  passInput.addEventListener('input', () => {
+    loginBtn.disabled = !passInput.value.trim();
+  });
 
   loginForm.addEventListener('submit', async e => {
     e.preventDefault();
-    loginBtn.disabled = true; 
+    console.log('🔑 Intentando login con:', ADMIN_EMAIL);
+    loginBtn.disabled = true;
     loginBtn.textContent = '⏳ Verificando...';
     
-    const { error } = await supabase.auth.signInWithPassword({
-      email: ADMIN_EMAIL, 
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: ADMIN_EMAIL,
       password: passInput.value
     });
     
+    console.log('Login response:', data, error);
     loginBtn.textContent = '🔓 Ingresar';
     
     if (error) {
-      toast('❌ Contraseña incorrecta o error: ' + error.message, true);
+      toast('❌ Error: ' + error.message, true);
       loginBtn.disabled = false;
-      return;
+    } else {
+      passInput.value = '';
+      toast('✅ Sesión iniciada');
     }
-    passInput.value = '';
-    toast('✅ Sesión iniciada');
   });
 
   logoutBtn.addEventListener('click', async () => {
@@ -243,9 +236,67 @@ document.addEventListener('DOMContentLoaded', () => {
     toast('🚪 Sesión cerrada');
   });
 
-  // ============================================================
-  // ZONA DE ARRASTRE Y SUBIDA
-  // ============================================================
+  async function loadDocs() {
+    console.log('📥 Cargando documentos...');
+    docList.innerHTML = '<p class="empty">Cargando...</p>';
+    
+    const { data, error } = await supabase
+      .from('documentos')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    console.log('📊 Documentos recibidos:', data, 'Error:', error);
+    
+    if (error) {
+      docList.innerHTML = `<p class="empty">⚠️ Error: ${error.message}</p>`;
+      return;
+    }
+    
+    if (!data || data.length === 0) {
+      docList.innerHTML = '<p class="empty">📭 Aún no hay documentos. Sube el primero arriba.</p>';
+      return;
+    }
+
+    docList.innerHTML = '';
+    data.forEach(doc => {
+      const row = document.createElement('div');
+      row.className = 'doc-row';
+      row.innerHTML = `
+        <div class="doc-icon">📄</div>
+        <div class="doc-info">
+          <strong></strong>
+          <span></span>
+        </div>
+        <div class="doc-actions">
+          <a class="btn btn-sm btn-view" target="_blank" rel="noopener">👁️ Ver</a>
+          <button class="btn btn-sm btn-del">🗑️ Eliminar</button>
+        </div>`;
+      row.querySelector('strong').textContent = doc.nombre;
+      row.querySelector('span').textContent =
+        (doc.categoria === 'mensual' ? `📁 ${doc.mes || 'Mes'} · ` : '📚 General · ') +
+        new Date(doc.created_at).toLocaleDateString('es-CL');
+      row.querySelector('.btn-view').href = doc.url;
+      row.querySelector('.btn-del').addEventListener('click', () => deleteDoc(doc, row));
+      docList.appendChild(row);
+    });
+    
+    console.log(`✅ ${data.length} documentos renderizados`);
+  }
+
+  async function deleteDoc(doc, rowEl) {
+    if (!confirm(`¿Eliminar "${doc.nombre}" del tablero?`)) return;
+    try {
+      const path = doc.url.split('/archivos/')[1];
+      if (path) await supabase.storage.from('archivos').remove([decodeURIComponent(path)]);
+      const { error } = await supabase.from('documentos').delete().eq('id', doc.id);
+      if (error) throw error;
+      rowEl.remove();
+      toast('🗑️ Documento eliminado');
+    } catch (err) {
+      toast('❌ ' + err.message, true);
+    }
+  }
+
   let selectedFile = null;
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
@@ -301,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
       selectedFile = null;
       fileSelected.style.display = 'none';
       toast('✅ PDF publicado en el tablero');
-      loadDocs();
+      await loadDocs();
     } catch (err) {
       toast('❌ Error: ' + err.message, true);
     } finally {
@@ -309,53 +360,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ============================================================
-  // LISTAR Y ELIMINAR
-  // ============================================================
-  async function loadDocs() {
-    const { data, error } = await supabase
-      .from('documentos').select('*').order('created_at', { ascending: false });
-    const list = document.getElementById('docList');
-    if (error) { list.innerHTML = `<p class="empty">⚠️ ${error.message}</p>`; return; }
-    if (!data.length) { list.innerHTML = '<p class="empty">📭 Aún no hay documentos. Sube el primero arriba.</p>'; return; }
-
-    list.innerHTML = '';
-    data.forEach(doc => {
-      const row = document.createElement('div');
-      row.className = 'doc-row';
-      row.innerHTML = `
-        <div class="doc-icon">📄</div>
-        <div class="doc-info">
-          <strong></strong>
-          <span></span>
-        </div>
-        <div class="doc-actions">
-          <a class="btn btn-sm btn-view" target="_blank" rel="noopener">👁️ Ver</a>
-          <button class="btn btn-sm btn-del">🗑️ Eliminar</button>
-        </div>`;
-      row.querySelector('strong').textContent = doc.nombre;
-      row.querySelector('span').textContent =
-        (doc.categoria === 'mensual' ? `📁 ${doc.mes || 'Mes'} · ` : '📚 General · ') +
-        new Date(doc.created_at).toLocaleDateString('es-CL');
-      row.querySelector('.btn-view').href = doc.url;
-      row.querySelector('.btn-del').addEventListener('click', () => deleteDoc(doc, row));
-      list.appendChild(row);
-    });
-  }
-
-  async function deleteDoc(doc, rowEl) {
-    if (!confirm(`¿Eliminar "${doc.nombre}" del tablero?`)) return;
-    try {
-      const path = doc.url.split('/archivos/')[1];
-      if (path) await supabase.storage.from('archivos').remove([decodeURIComponent(path)]);
-      const { error } = await supabase.from('documentos').delete().eq('id', doc.id);
-      if (error) throw error;
-      rowEl.remove();
-      toast('🗑️ Documento eliminado');
-    } catch (err) {
-      toast('❌ ' + err.message, true);
-    }
-  }
+  refreshView();
 });
-</script></body>
+</script>
+</body>
 </html>
