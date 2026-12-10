@@ -145,7 +145,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
 }
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Loading skeleton para archivos */
 .skeleton{background:var(--card-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);border:1px solid rgba(255,255,255,.6);animation:pulse 1.5s infinite;min-height:120px}
 .empty-state{color:var(--text-secondary);text-align:center;padding:30px 20px;font-size:.95rem;grid-column:1/-1}
 </style>
@@ -241,12 +240,12 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   </div>
 </div>
 
-<!-- SDK de Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
+console.log('🟢 index.html NUEVO (con Supabase) cargado');
+
 // ============================================================
-// CONFIGURACIÓN: lo único que hay que editar cada mes
+// CONFIGURACIÓN
 // ============================================================
 const CONFIG = {
   actualizado: '05-12-2026',
@@ -275,6 +274,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
 let supabase = null;
 if (window.supabase) {
   supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  console.log('✅ Supabase cliente creado OK');
+} else {
+  console.error('❌ El SDK de Supabase NO cargó');
 }
 
 // ============================================================
@@ -284,7 +286,6 @@ const DAY_MS = 86400000;
 function parseLocal(str) { return new Date(str + 'T00:00:00'); }
 function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 function daysBetween(a, b) { return Math.round((a - b) / DAY_MS); }
-
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -424,81 +425,81 @@ function refreshAll() {
 }
 
 // ============================================================
-// CARGA DINÁMICA DE ARCHIVOS DESDE SUPABASE
+// CARGA DINÁMICA DE ARCHIVOS (con diagnóstico y fallback)
 // ============================================================
+function crearCard(doc, etiquetaMes) {
+  const card = document.createElement('a');
+  card.href = doc.url;
+  card.target = '_blank';
+  card.rel = 'noopener';
+  card.className = 'card';
+  card.innerHTML = `
+    <h3>📄 <span class="card-nombre"></span></h3>
+    <p class="card-desc"></p>
+    <div class="card-meta">
+      <span class="meta-tag">📄 PDF</span>
+      <span class="meta-tag">${etiquetaMes}</span>
+    </div>`;
+  card.querySelector('.card-nombre').textContent = doc.nombre;
+  card.querySelector('.card-desc').textContent = doc.descripcion || 'Documento PDF';
+  return card;
+}
+
 async function cargarArchivos() {
-  const mesActual = CONFIG.mes;
   const gridMensual = document.getElementById('archivosMensualesGrid');
   const gridGeneral = document.getElementById('archivosGeneralesGrid');
 
-  // Si Supabase no cargó, mostrar estado vacío
   if (!supabase) {
     gridMensual.innerHTML = '<p class="empty-state">⚠️ No se pudo conectar con el servidor. Recarga la página.</p>';
     gridGeneral.innerHTML = '<p class="empty-state">⚠️ No se pudo conectar con el servidor.</p>';
     return;
   }
 
-  // 1. Archivos mensuales del mes actual
-  const { data: archivosMes, error: errorMes } = await supabase
+  // TRAER TODO DE UNA VEZ y filtrar en cliente (elimina problemas de coincidencia de texto)
+  const { data: todos, error } = await supabase
     .from('documentos')
     .select('*')
-    .eq('categoria', 'mensual')
-    .eq('mes', mesActual)
     .order('created_at', { ascending: false });
 
-  gridMensual.innerHTML = '';
-  if (errorMes) {
-    console.error('Error archivos mensuales:', errorMes);
-    gridMensual.innerHTML = '<p class="empty-state">⚠️ Error al cargar archivos del mes.</p>';
-  } else if (!archivosMes || archivosMes.length === 0) {
-    gridMensual.innerHTML = `<p class="empty-state">📭 Aún no hay archivos para ${mesActual}. El administrador los subirá pronto.</p>`;
-  } else {
-    archivosMes.forEach(doc => {
-      const card = document.createElement('a');
-      card.href = doc.url;
-      card.target = '_blank';
-      card.rel = 'noopener';
-      card.className = 'card';
-      card.innerHTML = `
-        <h3>📄 ${doc.nombre}</h3>
-        <p>${doc.descripcion || 'Documento PDF'}</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📅 ${doc.mes}</span>
-        </div>`;
-      gridMensual.appendChild(card);
-    });
+  console.log('📊 Documentos en la BD:', todos);
+  if (error) console.error('❌ Error consultando:', error);
+
+  if (error) {
+    gridMensual.innerHTML = '<p class="empty-state">⚠️ Error al cargar archivos.</p>';
+    gridGeneral.innerHTML = '<p class="empty-state">⚠️ Error al cargar archivos.</p>';
+    return;
   }
 
-  // 2. Archivos generales
-  const { data: archivosGen, error: errorGen } = await supabase
-    .from('documentos')
-    .select('*')
-    .eq('categoria', 'general')
-    .order('created_at', { ascending: false });
+  if (!todos || todos.length === 0) {
+    gridMensual.innerHTML = '<p class="empty-state">📭 Aún no hay archivos publicados.</p>';
+    gridGeneral.innerHTML = '<p class="empty-state">📭 Aún no hay archivos generales.</p>';
+    return;
+  }
+
+  const mesActual = CONFIG.mes;
+
+  // Mensuales: los del mes actual; si no hay, muestra todos los mensuales
+  let mensuales = todos.filter(d => d.categoria === 'mensual' && d.mes === mesActual);
+  if (mensuales.length === 0) {
+    mensuales = todos.filter(d => d.categoria === 'mensual');
+    if (mensuales.length > 0) console.log(`ℹ️ No hay archivos de "${mesActual}", mostrando todos los mensuales`);
+  }
+  const generales = todos.filter(d => d.categoria === 'general');
+
+  console.log(`📁 Mensuales a mostrar: ${mensuales.length} | 📚 Generales: ${generales.length}`);
+
+  gridMensual.innerHTML = '';
+  if (mensuales.length === 0) {
+    gridMensual.innerHTML = `<p class="empty-state">📭 Aún no hay archivos para ${mesActual}.</p>`;
+  } else {
+    mensuales.forEach(doc => gridMensual.appendChild(crearCard(doc, `📅 ${doc.mes || mesActual}`)));
+  }
 
   gridGeneral.innerHTML = '';
-  if (errorGen) {
-    console.error('Error archivos generales:', errorGen);
-    gridGeneral.innerHTML = '<p class="empty-state">⚠️ Error al cargar archivos generales.</p>';
-  } else if (!archivosGen || archivosGen.length === 0) {
+  if (generales.length === 0) {
     gridGeneral.innerHTML = '<p class="empty-state">📭 Aún no hay archivos generales.</p>';
   } else {
-    archivosGen.forEach(doc => {
-      const card = document.createElement('a');
-      card.href = doc.url;
-      card.target = '_blank';
-      card.rel = 'noopener';
-      card.className = 'card';
-      card.innerHTML = `
-        <h3>📄 ${doc.nombre}</h3>
-        <p>${doc.descripcion || 'Documento PDF'}</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📌 Permanente</span>
-        </div>`;
-      gridGeneral.appendChild(card);
-    });
+    generales.forEach(doc => gridGeneral.appendChild(crearCard(doc, '📌 Permanente')));
   }
 }
 
@@ -618,7 +619,7 @@ setupCopy('copyZoomData',
 document.getElementById('updatedDate').textContent = CONFIG.actualizado;
 document.getElementById('monthName').textContent = CONFIG.mes;
 refreshAll();
-cargarArchivos(); // Carga los PDFs desde Supabase
+cargarArchivos();
 setInterval(refreshAll, 60000);
 </script>
 </body>
