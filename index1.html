@@ -43,7 +43,6 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .container{max-width:1200px;margin:auto}
 @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 @keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.9)}}
 @keyframes slideLeftRight{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
 
@@ -74,8 +73,6 @@ button.card{cursor:pointer}
 .card:hover::before{transform:scaleX(1)}
 .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--shadow-hover);border-color:rgba(14,165,233,.3)}
 .card.recurrent{background:var(--recurrent-bg);border-left:4px solid var(--accent)}
-.card.reminder{background:var(--recurrent-bg);border-left:4px solid #f59e0b}
-.card.reminder h3{color:#d97706}
 .card h3{margin:0 0 clamp(8px,2vw,12px);font-size:clamp(1rem,3vw,1.2rem);color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:700}
 .card p{font-size:clamp(.85rem,2.5vw,.95rem);color:var(--text-link);line-height:1.5;font-weight:500}
 .card-link{color:inherit;text-decoration:none;display:block}
@@ -84,11 +81,6 @@ button.card{cursor:pointer}
 .next-meeting{margin-top:10px;font-size:clamp(.8rem,2.5vw,.9rem);color:var(--text-link);font-weight:700;padding:8px 12px;background:rgba(14,165,233,.1);border-radius:10px;display:block;width:fit-content}
 .card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .meta-tag{font-size:.75rem;background:var(--tag-bg);color:var(--tag-text);padding:3px 8px;border-radius:6px;font-weight:600}
-.service-date-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--text-secondary);font-weight:600;font-size:.95rem}
-.service-badges{display:flex;flex-wrap:wrap;gap:10px}
-.service-badge{background:var(--tag-bg);color:var(--tag-text);padding:8px 14px;border-radius:12px;font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;border:1px solid var(--border-color)}
-.service-badge.today{background:#fef3c7;color:#92400e;border-color:#fcd34d;animation:pulse 2s infinite}
-.dark-mode .service-badge.today{background:rgba(251,191,36,.15);color:#fbbf24;border-color:rgba(251,191,36,.3)}
 
 .events-compact{display:flex;gap:12px;overflow-x:auto;padding:10px 5px 15px;margin-bottom:30px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .event-chip{flex:0 0 auto;background:var(--event-chip-bg);padding:12px 16px;border-radius:15px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px rgba(14,165,233,.08);scroll-snap-align:start;min-width:220px;max-width:360px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);transition:all .3s ease}
@@ -168,10 +160,10 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     </div>
   </div>
 
-  <div class="grid" id="serviceReminder" style="display:none;"></div>
-
   <h2>📅 Próximos Eventos</h2>
-  <div class="events-compact" id="eventsList"></div>
+  <div class="events-compact" id="eventsList">
+    <div class="skeleton" style="min-height:80px"></div>
+  </div>
   <div class="events-hint" id="eventsHint">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     Desliza para ver más eventos
@@ -251,25 +243,23 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   'use strict';
   console.log('🟢 Tablero cargado');
 
+  // ============================================================
+  // MES AUTOMÁTICO
+  // ============================================================
+  var MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var mesActual = MESES_ES[new Date().getMonth()];
+
+  // ============================================================
+  // CONFIGURACIÓN
+  // ============================================================
   var CONFIG = {
     actualizado: '05-12-2026',
-    mes: 'Diciembre',
-    eventos: [
-      { titulo: 'Visita a la congregación del superintendente de circuito',
-        start: '2026-12-29', end: '2027-01-03',
-        texto: 'mar, 29 de dic de 2026 – dom, 3 de ene de 2027',
-        lugar: 'Altos del Raco - Puente Alto' },
-      { titulo: 'Asamblea de circuito con el superintendente de circuito',
-        start: '2027-02-13',
-        texto: 'sáb, 13 de feb de 2027 · Todo el día',
-        lugar: 'Puente Alto' },
-      { titulo: 'Conmemoración',
-        start: '2027-03-22',
-        texto: 'lun, 22 de mar de 2027 · Todo el día',
-        lugar: '' }
-    ]
+    mes: mesActual
   };
 
+  // ============================================================
+  // SUPABASE
+  // ============================================================
   var SB_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
   var SB_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
   var sb = null;
@@ -280,6 +270,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     console.error('❌ SDK Supabase no cargó');
   }
 
+  // ============================================================
+  // UTILIDADES
+  // ============================================================
   var DAY_MS = 86400000;
   function parseLocal(str) { return new Date(str + 'T00:00:00'); }
   function startOfToday() { var d = new Date(); d.setHours(0,0,0,0); return d; }
@@ -293,6 +286,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   function store(k,v) { try{ localStorage.setItem(k,v); }catch(e){} }
   function load(k) { try{ return localStorage.getItem(k); }catch(e){ return null; } }
 
+  // ============================================================
+  // SALUDO
+  // ============================================================
   function actualizarSaludo() {
     var h = new Date().getHours();
     document.getElementById('headerGreeting').textContent =
@@ -300,64 +296,68 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       h>=12 && h<19 ? 'Buenas tardes, hermanos 🌤️' : 'Buenas noches, hermanos 🌙';
   }
 
+  // ============================================================
+  // EVENTOS (desde Supabase)
+  // ============================================================
+  window._eventos = [];
+
+  async function cargarEventos(){
+    if(!sb){
+      console.log('⚠️ Supabase no disponible');
+      window._eventos = [];
+      return;
+    }
+    var res = await sb.from('eventos').select('*').order('start_date',{ascending:true});
+    if(res.error){
+      console.error('❌ Error eventos:', res.error);
+      window._eventos = [];
+    } else {
+      window._eventos = res.data || [];
+      console.log('📅 Eventos cargados:', window._eventos.length);
+    }
+  }
+
   function renderEventos() {
     var today = startOfToday();
     var list = document.getElementById('eventsList');
-    var vigentes = CONFIG.eventos.filter(function(e){ return daysBetween(parseLocal(e.end||e.start), today)>=0; });
+
+    var vigentes = (window._eventos || []).filter(function(e){
+      var endDate = e.end_date ? parseLocal(e.end_date) : parseLocal(e.start_date);
+      return daysBetween(endDate, today) >= 0;
+    });
+
     list.innerHTML = '';
     document.getElementById('eventsHint').style.display = vigentes.length>1 ? '' : 'none';
-    if (!vigentes.length) { list.innerHTML = '<p class="events-empty">No hay eventos próximos por ahora.</p>'; return; }
+
+    if (!vigentes.length) {
+      list.innerHTML = '<p class="events-empty">No hay eventos próximos por ahora.</p>';
+      return;
+    }
+
     vigentes.forEach(function(e){
-      var start = daysBetween(parseLocal(e.start), today);
-      var end = daysBetween(parseLocal(e.end||e.start), today);
+      var start = daysBetween(parseLocal(e.start_date), today);
+      var end = daysBetween(parseLocal(e.end_date || e.start_date), today);
       var cd;
       if (start<=0 && end>=0) cd = start===0 ? '🔥 ¡HOY!' : '🔥 En curso';
       else if (start===1) cd = '⏰ Mañana';
       else if (start<=7) cd = '📅 En '+start+' días';
       else if (start<=30) { var w=Math.floor(start/7); cd='📅 En '+w+' semana'+(w>1?'s':''); }
       else { var m=Math.floor(start/30); cd='📅 En '+m+' mes'+(m>1?'es':''); }
+
       var chip = document.createElement('div');
       chip.className = 'event-chip';
       chip.innerHTML = '<div class="notification-dot" aria-hidden="true"></div><div class="chip-content"><strong></strong><span></span><div class="chip-location"></div><div class="chip-countdown"></div></div>';
       chip.querySelector('strong').textContent = e.titulo;
-      chip.querySelector('span').textContent = e.texto;
+      chip.querySelector('span').textContent = e.texto || e.start_date;
       if (e.lugar) chip.querySelector('.chip-location').textContent = '📍 '+e.lugar;
       chip.querySelector('.chip-countdown').textContent = cd;
       list.appendChild(chip);
     });
   }
 
-  var BASE_TUESDAY = parseLocal('2026-02-24');
-  var BASE_CLEANING_GROUP = 3;
-  var BASE_SATURDAY = parseLocal('2026-02-21');
-  var BASE_HOSPITALITY_GROUP = 2;
-  var mod5 = function(n){ return ((n%5)+5)%5; };
-  function calculateCleaningGroup(date){
-    var weeks = Math.floor(daysBetween(date,BASE_TUESDAY)/7);
-    var meetings = weeks*2 + (date.getDay()===6?1:0);
-    return mod5(BASE_CLEANING_GROUP-1+meetings)+1;
-  }
-  function calculateHospitalityGroup(date){
-    var weeks = Math.round(daysBetween(date,BASE_SATURDAY)/7);
-    return mod5(BASE_HOSPITALITY_GROUP-1+weeks*2)+1;
-  }
-  var DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
-  var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  function formatDate(d){ return DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear(); }
-  function findNextMeetingDay(){
-    var d=startOfToday();
-    while(d.getDay()!==2 && d.getDay()!==6) d.setDate(d.getDate()+1);
-    return d;
-  }
-  function updateServiceReminder(){
-    var next=findNextMeetingDay();
-    var isToday=next.getTime()===startOfToday().getTime();
-    var isSaturday=next.getDay()===6;
-    var cls=isToday?'today':'';
-    var box=document.getElementById('serviceReminder');
-    box.innerHTML='<div class="card reminder"><h3>📋 Próximo servicio</h3><div class="service-date-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>'+formatDate(next)+(isToday?' <span style="color:#d97706;font-weight:700;">(HOY)</span>':'')+'</span></div><div class="service-badges"><div class="service-badge '+cls+'">🧹 Limpieza: Grupo '+calculateCleaningGroup(next)+'</div>'+(isSaturday?'<div class="service-badge '+cls+'">🤝 Hospitalidad: Grupo '+calculateHospitalityGroup(next)+'</div>':'')+'</div></div>';
-    box.style.display='';
-  }
+  // ============================================================
+  // PRÓXIMA REUNIÓN
+  // ============================================================
   function getNextMeetingText(){
     var now=new Date(); var day=now.getDay(); var mins=now.getHours()*60+now.getMinutes();
     if(day===6 && mins<18*60) return 'Hoy a las 18:00';
@@ -368,13 +368,16 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     var f=next.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'});
     return f.charAt(0).toUpperCase()+f.slice(1)+' a las '+(next.getDay()===6?'18:00':'20:00');
   }
+
   function refreshAll(){
     actualizarSaludo();
     document.getElementById('nextMeeting').textContent='📅 Próxima reunión: '+getNextMeetingText();
-    updateServiceReminder();
     renderEventos();
   }
 
+  // ============================================================
+  // CARGA DINÁMICA DE ARCHIVOS
+  // ============================================================
   function crearCard(doc, etiquetaMes){
     var card=document.createElement('a');
     card.href=doc.url; card.target='_blank'; card.rel='noopener'; card.className='card';
@@ -398,7 +401,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       return;
     }
     var todos=res.data||[];
-    var mesActual=CONFIG.mes;
     var mensuales=todos.filter(function(d){return d.categoria==='mensual' && d.mes===mesActual;});
     if(mensuales.length===0){
       mensuales=todos.filter(function(d){return d.categoria==='mensual';});
@@ -414,6 +416,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     else generales.forEach(function(d){gridG.appendChild(crearCard(d,'📌 Permanente'));});
   }
 
+  // ============================================================
+  // TEMA
+  // ============================================================
   var body=document.getElementById('body');
   var themeToggle=document.getElementById('themeToggle');
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
@@ -423,6 +428,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   mq.addEventListener && mq.addEventListener('change',function(e){if(!load('theme'))paintTheme(e.matches);});
   themeToggle.addEventListener('click',function(){var dark=!body.classList.contains('dark-mode');paintTheme(dark);store('theme',dark?'dark':'light');});
 
+  // ============================================================
+  // TAMAÑO DE LETRA
+  // ============================================================
   var FONT_STEPS=[0.875,1,1.125,1.25,1.5];
   var fontIndex=1;
   var savedFont=parseInt(load('fontIndex'),10);
@@ -439,22 +447,28 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.getElementById('fontReset').addEventListener('click',function(){applyFontSize(1);});
   applyFontSize(fontIndex);
 
+  // ============================================================
+  // VOLVER ARRIBA
+  // ============================================================
   var backToTop=document.getElementById('backToTop');
   window.addEventListener('scroll',function(){backToTop.classList.toggle('show',window.scrollY>300);});
   backToTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 
+  // ============================================================
+  // MODALES
+  // ============================================================
   var lastFocus=null, openModalEl=null;
   function openModal(modal,trigger){lastFocus=trigger;openModalEl=modal;modal.style.display='flex';document.body.style.overflow='hidden';modal.querySelector('[data-close]').focus();}
   function closeModal(){if(!openModalEl)return;openModalEl.style.display='none';openModalEl=null;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
   document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
   document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
-  
+
   var transferenciaCard = document.getElementById('transferenciaCard');
   if (transferenciaCard) transferenciaCard.addEventListener('click',function(){openModal(document.getElementById('transferModal'),this);});
-  
+
   var openZoomDetails = document.getElementById('openZoomDetails');
   if (openZoomDetails) openZoomDetails.addEventListener('click',function(){openModal(document.getElementById('zoomModal'),this);});
-  
+
   function setupCopy(btnId,text,okMsg){
     var btn=document.getElementById(btnId); if(!btn) return;
     var original=btn.innerHTML;
@@ -463,11 +477,21 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   setupCopy('copyData','Banco: Banco de Chile\nTipo de cuenta: Cuenta Vista\nNúmero de cuenta: 75225240\nRUT: 9.372.286-8\nNombre: Jorge Barrera\nCorreo: cuentas.altosdelraco@gmail.com','✅ Datos de transferencia copiados');
   setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
 
+  // ============================================================
+  // INICIO
+  // ============================================================
   document.getElementById('updatedDate').textContent=CONFIG.actualizado;
-  document.getElementById('monthName').textContent=CONFIG.mes;
-  refreshAll();
-  cargarArchivos();
-  setInterval(refreshAll,60000);
+  document.getElementById('monthName').textContent=mesActual;
+
+  cargarEventos().then(function(){
+    refreshAll();
+    cargarArchivos();
+  });
+
+  setInterval(function(){
+    refreshAll();
+    cargarArchivos();
+  }, 60000);
 })();
 </script>
 </body>
