@@ -201,6 +201,11 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     <div class="skeleton"></div>
     <div class="skeleton"></div>
     <div class="skeleton"></div>
+    <button type="button" class="card" id="transferenciaCard" aria-haspopup="dialog">
+      <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
+      <p>Cuenta bancaria · Copiar fácilmente</p>
+      <div class="card-meta"><span class="meta-tag">💰 Donaciones</span></div>
+    </button>
   </div>
 
   <footer>
@@ -246,9 +251,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   'use strict';
   console.log('🟢 Tablero cargado');
 
-  // ============================================================
-  // CONFIGURACIÓN
-  // ============================================================
   var CONFIG = {
     actualizado: '05-12-2026',
     mes: 'Diciembre',
@@ -268,9 +270,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     ]
   };
 
-  // ============================================================
-  // SUPABASE (una sola vez, con nombre único para evitar conflictos)
-  // ============================================================
   var SB_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
   var SB_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
   var sb = null;
@@ -281,9 +280,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     console.error('❌ SDK Supabase no cargó');
   }
 
-  // ============================================================
-  // UTILIDADES
-  // ============================================================
   var DAY_MS = 86400000;
   function parseLocal(str) { return new Date(str + 'T00:00:00'); }
   function startOfToday() { var d = new Date(); d.setHours(0,0,0,0); return d; }
@@ -379,9 +375,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     renderEventos();
   }
 
-  // ============================================================
-  // CARGA DINÁMICA DE ARCHIVOS
-  // ============================================================
   function crearCard(doc, etiquetaMes){
     var card=document.createElement('a');
     card.href=doc.url; card.target='_blank'; card.rel='noopener'; card.className='card';
@@ -421,9 +414,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     else generales.forEach(function(d){gridG.appendChild(crearCard(d,'📌 Permanente'));});
   }
 
-  // ============================================================
-  // TEMA
-  // ============================================================
   var body=document.getElementById('body');
   var themeToggle=document.getElementById('themeToggle');
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
@@ -433,9 +423,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   mq.addEventListener && mq.addEventListener('change',function(e){if(!load('theme'))paintTheme(e.matches);});
   themeToggle.addEventListener('click',function(){var dark=!body.classList.contains('dark-mode');paintTheme(dark);store('theme',dark?'dark':'light');});
 
-  // ============================================================
-  // TAMAÑO DE LETRA
-  // ============================================================
   var FONT_STEPS=[0.875,1,1.125,1.25,1.5];
   var fontIndex=1;
   var savedFont=parseInt(load('fontIndex'),10);
@@ -452,33 +439,30 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.getElementById('fontReset').addEventListener('click',function(){applyFontSize(1);});
   applyFontSize(fontIndex);
 
-  // ============================================================
-  // VOLVER ARRIBA
-  // ============================================================
   var backToTop=document.getElementById('backToTop');
   window.addEventListener('scroll',function(){backToTop.classList.toggle('show',window.scrollY>300);});
   backToTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 
-  // ============================================================
-  // MODALES
-  // ============================================================
   var lastFocus=null, openModalEl=null;
   function openModal(modal,trigger){lastFocus=trigger;openModalEl=modal;modal.style.display='flex';document.body.style.overflow='hidden';modal.querySelector('[data-close]').focus();}
   function closeModal(){if(!openModalEl)return;openModalEl.style.display='none';openModalEl=null;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
   document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
   document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
-  document.getElementById('transferenciaCard').addEventListener('click',function(){openModal(document.getElementById('transferModal'),this);});
-  document.getElementById('openZoomDetails').addEventListener('click',function(){openModal(document.getElementById('zoomModal'),this);});
+  
+  var transferenciaCard = document.getElementById('transferenciaCard');
+  if (transferenciaCard) transferenciaCard.addEventListener('click',function(){openModal(document.getElementById('transferModal'),this);});
+  
+  var openZoomDetails = document.getElementById('openZoomDetails');
+  if (openZoomDetails) openZoomDetails.addEventListener('click',function(){openModal(document.getElementById('zoomModal'),this);});
+  
   function setupCopy(btnId,text,okMsg){
-    var btn=document.getElementById(btnId); var original=btn.innerHTML;
+    var btn=document.getElementById(btnId); if(!btn) return;
+    var original=btn.innerHTML;
     btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(text);btn.innerHTML='✅ ¡Copiado!';showToast(okMsg);setTimeout(function(){btn.innerHTML=original;},2000);}catch(e){btn.innerHTML='⚠️ Error';showToast('⚠️ Error al copiar');setTimeout(function(){btn.innerHTML=original;},2500);}});
   }
   setupCopy('copyData','Banco: Banco de Chile\nTipo de cuenta: Cuenta Vista\nNúmero de cuenta: 75225240\nRUT: 9.372.286-8\nNombre: Jorge Barrera\nCorreo: cuentas.altosdelraco@gmail.com','✅ Datos de transferencia copiados');
   setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
 
-  // ============================================================
-  // INICIO
-  // ============================================================
   document.getElementById('updatedDate').textContent=CONFIG.actualizado;
   document.getElementById('monthName').textContent=CONFIG.mes;
   refreshAll();
