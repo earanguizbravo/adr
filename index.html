@@ -1,1368 +1,657 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tablero digital Altos del Raco</title>
-  <style>
-    :root {
-      /* PALETA "CIELO SUAVE": Fresca, optimista y acogedora, sin ser invasiva */
-      --bg-primary: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
-      --card-bg: rgba(255, 255, 255, 0.95);
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-link: #0284c7;
-      --header-bg: rgba(255, 255, 255, 0.95);
-      --border-color: rgba(14, 165, 233, 0.15);
-      --shadow: 0 10px 40px rgba(14, 165, 233, 0.08);
-      --shadow-hover: 0 20px 60px rgba(14, 165, 233, 0.15);
-      --accent: #0369a1;
-      --accent-hover: #0284c7;
-      --tag-bg: #e0f2fe;
-      --tag-text: #0369a1;
-      --recurrent-bg: #f0f9ff;
-      --footer-text: #ffffff;
-      --modal-bg: rgba(255, 255, 255, 0.98);
-      --event-chip-bg: rgba(255, 255, 255, 0.9);
-      --event-chip-text: #0f172a;
-      --event-chip-date: #475569;
-      --notification-dot: #f43f5e;
-      --transition: 0.3s ease;
-      --border-radius: 20px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root.dark-auto {
-        /* MODO OSCURO: Azul noche profundo y acogedor, no gris triste */
-        --bg-primary: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-        --card-bg: rgba(30, 41, 59, 0.95);
-        --text-primary: #f1f5f9;
-        --text-secondary: #cbd5e1;
-        --text-link: #38bdf8;
-        --header-bg: rgba(30, 41, 59, 0.95);
-        --border-color: rgba(56, 189, 248, 0.15);
-        --shadow: 0 10px 40px rgba(0,0,0,0.3);
-        --shadow-hover: 0 20px 60px rgba(0,0,0,0.5);
-        --accent: #38bdf8;
-        --accent-hover: #7dd3fc;
-        --tag-bg: rgba(56, 189, 248, 0.15);
-        --tag-text: #7dd3fc;
-        --recurrent-bg: #1e293b;
-        --footer-text: #cbd5e1;
-        --modal-bg: rgba(30, 41, 59, 0.98);
-        --event-chip-bg: rgba(255, 255, 255, 0.05);
-        --event-chip-text: #f1f5f9;
-        --event-chip-date: #cbd5e1;
-        --notification-dot: #fb7185;
-      }
-    }
-
-    .dark-mode {
-      --bg-primary: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-      --card-bg: rgba(30, 41, 59, 0.95);
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-link: #38bdf8;
-      --header-bg: rgba(30, 41, 59, 0.95);
-      --border-color: rgba(56, 189, 248, 0.15);
-      --shadow: 0 10px 40px rgba(0,0,0,0.3);
-      --shadow-hover: 0 20px 60px rgba(0,0,0,0.5);
-      --accent: #38bdf8;
-      --accent-hover: #7dd3fc;
-      --tag-bg: rgba(56, 189, 248, 0.15);
-      --tag-text: #7dd3fc;
-      --recurrent-bg: #1e293b;
-      --footer-text: #cbd5e1;
-      --modal-bg: rgba(30, 41, 59, 0.98);
-      --event-chip-bg: rgba(255, 255, 255, 0.05);
-      --event-chip-text: #f1f5f9;
-      --event-chip-date: #cbd5e1;
-      --notification-dot: #fb7185;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: var(--bg-primary);
-      margin: 0;
-      padding: 20px;
-      color: var(--text-primary);
-      transition: background var(--transition);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: auto;
-    }
-
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-
-    @keyframes dotPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.7; transform: scale(0.9); }
-    }
-
-    @keyframes slideLeftRight {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(-5px); }
-    }
-
-    .header {
-      background: var(--header-bg);
-      border-radius: var(--border-radius);
-      padding: clamp(15px, 3vw, 25px);
-      box-shadow: var(--shadow);
-      margin-bottom: clamp(20px, 4vw, 40px);
-      display: flex;
-      align-items: center;
-      gap: clamp(10px, 2vw, 20px);
-      position: relative;
-      transition: background var(--transition), box-shadow var(--transition);
-      animation: fadeInDown 0.6s ease;
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.6);
-    }
-
-    .header img {
-      height: clamp(40px, 8vw, 60px);
-      width: auto;
-      border-radius: 15px;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
-      transition: transform 0.3s ease;
-    }
-
-    .header img:hover {
-      transform: scale(1.05);
-    }
-
-    .header-text {
-      flex: 1;
-      min-width: 0;
-    }
-
-    /* NUEVO: Estilos para el saludo contextual */
-    .header-greeting {
-      font-size: clamp(0.85rem, 2.5vw, 1rem);
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 4px;
-      opacity: 0.9;
-      transition: color var(--transition);
-    }
-
-    .header-text h1 {
-      margin: 0;
-      font-size: clamp(1.3rem, 4vw, 2rem);
-      color: var(--text-primary);
-      transition: color var(--transition);
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .header-text p {
-      margin: 5px 0 10px;
-      color: var(--text-secondary);
-      transition: color var(--transition);
-      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
-    }
-
-    .tags {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      background: var(--tag-bg);
-      color: var(--tag-text);
-      padding: 5px 14px;
-      border-radius: 20px;
-      font-size: clamp(0.75rem, 2vw, 0.9rem);
-      font-weight: 600;
-      transition: all var(--transition);
-      border: 1px solid var(--border-color);
-    }
-
-    .tag:hover {
-      transform: scale(1.05);
-      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15);
-    }
-
-    .theme-toggle {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: rgba(255,255,255,0.8);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(14, 165, 233, 0.2);
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--accent);
-      transition: all 0.3s ease;
-      z-index: 1000;
-      font-size: 1.3rem;
-      padding: 0;
-      box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);
-    }
-
-    .dark-mode .theme-toggle,
-    .dark-auto .theme-toggle {
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    }
-
-    .theme-toggle:hover {
-      background: rgba(255,255,255,1);
-      transform: rotate(180deg) scale(1.1);
-    }
-
-    .dark-mode .theme-toggle:hover,
-    .dark-auto .theme-toggle:hover {
-      background: rgba(30, 41, 59, 1);
-    }
-
-    h2 {
-      color: var(--accent) !important;
-      text-shadow: none;
-      margin: clamp(25px, 5vw, 40px) 0 clamp(15px, 3vw, 25px);
-      font-size: clamp(1.4rem, 4vw, 1.8rem);
-      font-weight: 700;
-      animation: fadeInUp 0.6s ease;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 5px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 40vw, 280px), 1fr));
-      gap: clamp(15px, 3vw, 25px);
-      margin-bottom: clamp(20px, 4vw, 40px);
-    }
-
-    .card {
-      background: var(--card-bg) !important;
-      padding: clamp(15px, 3vw, 25px);
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-      transition: all 0.3s ease;
-      text-decoration: none;
-      color: var(--text-primary) !important;
-      display: block;
-      position: relative;
-      animation: fadeInUp 0.6s ease;
-      border: 1px solid rgba(255,255,255,0.6);
-      backdrop-filter: blur(8px);
-      overflow: hidden;
-    }
-
-    .card:nth-child(1) { animation-delay: 0.1s; }
-    .card:nth-child(2) { animation-delay: 0.2s; }
-    .card:nth-child(3) { animation-delay: 0.3s; }
-    .card:nth-child(4) { animation-delay: 0.4s; }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
-      border-radius: var(--border-radius) var(--border-radius) 0 0;
-      transform: scaleX(0);
-      transition: transform 0.3s ease;
-    }
-
-    .card:hover::before {
-      transform: scaleX(1);
-    }
-
-    .card:hover {
-      transform: translateY(-6px) scale(1.02);
-      box-shadow: var(--shadow-hover);
-      border-color: rgba(14, 165, 233, 0.3);
-    }
-
-    .card:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .card.recurrent {
-      background: var(--recurrent-bg) !important;
-      border-left: 4px solid var(--accent);
-    }
-
-    .card.reminder {
-      background: var(--recurrent-bg) !important;
-      border-left: 4px solid #f59e0b;
-    }
-
-    .card.reminder h3 {
-      color: #d97706 !important;
-      font-weight: 700;
-    }
-
-    .card h3 {
-      margin: 0 0 clamp(8px, 2vw, 12px);
-      font-size: clamp(1rem, 3vw, 1.2rem);
-      color: var(--accent) !important;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: color var(--transition);
-      font-weight: 700;
-    }
-
-    .card p,
-    .zoom-details-trigger {
-      margin: 0;
-      font-size: clamp(0.85rem, 2.5vw, 0.95rem);
-      color: var(--text-link) !important;
-      transition: color var(--transition);
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .zoom-details-trigger {
-      font-size: clamp(0.75rem, 2vw, 0.85rem);
-      text-decoration: underline;
-      cursor: pointer;
-      margin-top: 8px;
-      display: inline-block;
-      font-weight: 600;
-    }
-
-    .zoom-details-trigger:hover {
-      color: var(--accent-hover) !important;
-    }
-
-    .next-meeting {
-      margin-top: 10px;
-      font-size: clamp(0.8rem, 2.5vw, 0.9rem);
-      color: var(--text-link) !important;
-      font-weight: 700;
-      padding: 8px 12px;
-      background: rgba(14, 165, 233, 0.1);
-      border-radius: 10px;
-      display: inline-block;
-    }
-
-    .card-meta {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .meta-tag {
-      font-size: 0.75rem;
-      background: var(--tag-bg);
-      color: var(--tag-text);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .service-date-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      color: var(--text-secondary);
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .service-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .service-badge {
-      background: var(--tag-bg);
-      color: var(--tag-text);
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border-color);
-    }
-
-    .service-badge.today {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fcd34d;
-      animation: pulse 2s infinite;
-    }
-
-    .dark-mode .service-badge.today, .dark-auto .service-badge.today {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.3);
-    }
-
-    .events-compact {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding: 10px 5px 15px;
-      margin-bottom: 30px;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(14, 165, 233, 0.3) rgba(14, 165, 233, 0.1);
-    }
-
-    .events-compact::-webkit-scrollbar {
-      height: 6px;
-    }
-
-    .events-compact::-webkit-scrollbar-track {
-      background: rgba(14, 165, 233, 0.1);
-      border-radius: 10px;
-    }
-
-    .events-compact::-webkit-scrollbar-thumb {
-      background: rgba(14, 165, 233, 0.3);
-      border-radius: 10px;
-    }
-
-    .events-compact::-webkit-scrollbar-thumb:hover {
-      background: rgba(14, 165, 233, 0.5);
-    }
-
-    .event-chip {
-      flex: 0 0 auto;
-      background: var(--event-chip-bg);
-      padding: 12px 16px;
-      border-radius: 15px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 4px 15px rgba(14, 165, 233, 0.08);
-      scroll-snap-align: start;
-      min-width: 220px;
-      max-width: 320px;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.6);
-      transition: all 0.3s ease;
-      cursor: default;
-      position: relative;
-    }
-
-    .event-chip:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.15);
-      border-color: rgba(14, 165, 233, 0.3);
-    }
-
-    .notification-dot {
-      width: 10px;
-      height: 10px;
-      background: var(--notification-dot);
-      border-radius: 50%;
-      flex-shrink: 0;
-      animation: dotPulse 2s ease-in-out infinite;
-      box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
-    }
-
-    .chip-content {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .chip-content strong {
-      font-size: 0.9rem;
-      color: var(--event-chip-text);
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .chip-content span {
-      font-size: 0.8rem;
-      color: var(--event-chip-date);
-      white-space: nowrap;
-    }
-    
-    .chip-location {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .chip-countdown {
-      font-size: 0.75rem;
-      color: var(--accent);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .events-hint {
-      text-align: center;
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      margin-top: -10px;
-      margin-bottom: 20px;
-      animation: fadeInUp 0.6s ease 0.3s both;
-    }
-
-    .events-hint svg {
-      animation: slideLeftRight 2s ease-in-out infinite;
-      vertical-align: middle;
-      margin-right: 5px;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: clamp(40px, 6vw, 60px);
-      padding: 25px 20px;
-      font-size: clamp(0.75rem, 2vw, 0.9rem);
-      color: var(--footer-text);
-      transition: color var(--transition);
-      animation: fadeInUp 0.6s ease;
-      background: rgba(14, 165, 233, 0.15);
-      backdrop-filter: blur(10px);
-      border-radius: var(--border-radius);
-      border: 1px solid rgba(255,255,255,0.4);
-      box-shadow: 0 4px 20px rgba(14, 165, 233, 0.1);
-    }
-
-    .dark-mode footer,
-    .dark-auto footer {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(56, 189, 248, 0.15);
-    }
-
-    .footer-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .footer-copyright {
-      opacity: 0.9;
-    }
-
-    .footer-tools-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      background: var(--accent);
-      color: white;
-      text-decoration: none;
-      border-radius: 15px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
-    }
-
-    .footer-tools-link:hover {
-      background: var(--accent-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(3, 105, 161, 0.35);
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(15, 23, 42, 0.6);
-      justify-content: center;
-      align-items: center;
-      transition: background-color var(--transition);
-      backdrop-filter: blur(6px);
-    }
-
-    .modal-content {
-      background: var(--modal-bg);
-      padding: clamp(20px, 4vw, 30px);
-      border-radius: var(--border-radius);
-      max-width: 450px;
-      width: 90%;
-      text-align: left;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      color: var(--text-primary);
-      transition: all var(--transition);
-      box-sizing: border-box;
-      animation: fadeInUp 0.4s ease;
-      border: 1px solid rgba(255,255,255,0.4);
-    }
-
-    .modal-content a {
-      color: var(--accent);
-      transition: color var(--transition);
-      word-break: break-all;
-      font-weight: 600;
-    }
-
-    .modal-content a:hover {
-      color: var(--accent-hover);
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      color: var(--text-secondary);
-      float: right;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
-      transition: all var(--transition);
-      line-height: 1;
-    }
-
-    .close-btn:hover,
-    .close-btn:focus {
-      background: var(--tag-bg);
-      color: var(--accent);
-      transform: scale(1.1);
-    }
-
-    .modal-content .copy-btn {
-      margin: 20px auto 0;
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      color: #fff;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: auto;
-      min-width: 180px;
-      transition: all var(--transition);
-      box-shadow: 0 4px 15px rgba(3, 105, 161, 0.3);
-    }
-
-    .modal-content .copy-btn:hover,
-    .modal-content .copy-btn:focus {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(3, 105, 161, 0.4);
-      outline: none;
-    }
-
-    .modal-content .copy-btn:active {
-      transform: translateY(0);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--accent);
-      color: white;
-      padding: 12px 24px;
-      border-radius: 25px;
-      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.3);
-      z-index: 10001;
-      font-weight: 500;
-      font-size: 0.9rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s ease;
-    }
-
-    .dark-mode .toast, .dark-auto .toast {
-      background: #38bdf8;
-      color: #0f172a;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    #backToTop {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      width: 48px;
-      height: 48px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      color: white;
-      border: none;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(3, 105, 161, 0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 999;
-    }
-
-    #backToTop.show {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    #backToTop:hover {
-      transform: scale(1.1) translateY(-3px);
-      box-shadow: 0 8px 25px rgba(3, 105, 161, 0.4);
-    }
-
-    @media (min-width: 768px) {
-      #backToTop {
-        display: none !important;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .header {
-        flex-direction: column;
-        text-align: center;
-        padding: 20px 15px;
-      }
-
-      .header-text {
-        width: 100%;
-      }
-
-      .tags {
-        justify-content: center;
-      }
-
-      .grid {
-        grid-template-columns: 1fr;
-      }
-
-      .event-chip {
-        min-width: 200px;
-        padding: 10px 12px;
-      }
-
-      .chip-content strong {
-        font-size: 0.85rem;
-      }
-
-      .chip-content span {
-        font-size: 0.75rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      body {
-        padding: 15px 10px;
-      }
-
-      .header {
-        padding: 15px 12px;
-      }
-
-      .header img {
-        height: 45px;
-      }
-
-      .card {
-        padding: 18px 15px;
-      }
-
-      .modal-content {
-        padding: 20px 15px;
-        width: 95%;
-      }
-
-      .event-chip {
-        min-width: 180px;
-        padding: 10px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      .notification-dot {
-        animation: none !important;
-      }
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero digital Altos del Raco</title>
+<style>
+:root{
+  --bg-primary:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 50%,#bae6fd 100%);
+  --card-bg:rgba(255,255,255,.95);
+  --text-primary:#0f172a;--text-secondary:#475569;--text-link:#0284c7;
+  --header-bg:rgba(255,255,255,.95);
+  --border-color:rgba(14,165,233,.15);
+  --shadow:0 10px 40px rgba(14,165,233,.08);
+  --shadow-hover:0 20px 60px rgba(14,165,233,.15);
+  --accent:#0369a1;--accent-hover:#0284c7;
+  --tag-bg:#e0f2fe;--tag-text:#0369a1;
+  --recurrent-bg:#f0f9ff;
+  --footer-text:#334155;
+  --modal-bg:rgba(255,255,255,.98);
+  --event-chip-bg:rgba(255,255,255,.9);--event-chip-text:#0f172a;--event-chip-date:#475569;
+  --notification-dot:#f43f5e;
+  --transition:.3s ease;--border-radius:20px;
+  --anuncio-info:#0369a1;--anuncio-urgente:#dc2626;--anuncio-exito:#16a34a;
+}
+.dark-mode{
+  --bg-primary:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%);
+  --card-bg:rgba(30,41,59,.95);
+  --text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-link:#38bdf8;
+  --header-bg:rgba(30,41,59,.95);
+  --border-color:rgba(56,189,248,.15);
+  --shadow:0 10px 40px rgba(0,0,0,.3);--shadow-hover:0 20px 60px rgba(0,0,0,.5);
+  --accent:#38bdf8;--accent-hover:#7dd3fc;
+  --tag-bg:rgba(56,189,248,.15);--tag-text:#7dd3fc;
+  --recurrent-bg:#1e293b;
+  --footer-text:#cbd5e1;
+  --modal-bg:rgba(30,41,59,.98);
+  --event-chip-bg:rgba(255,255,255,.05);--event-chip-text:#f1f5f9;--event-chip-date:#cbd5e1;
+  --notification-dot:#fb7185;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:100%}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg-primary);padding:20px;color:var(--text-primary);transition:background var(--transition);min-height:100vh}
+.container{max-width:1200px;margin:auto}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.9)}}
+@keyframes slideLeftRight{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+.header{background:var(--header-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);box-shadow:var(--shadow);margin-bottom:clamp(20px,4vw,40px);display:flex;align-items:center;gap:clamp(10px,2vw,20px);animation:fadeInDown .6s ease;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6)}
+.header img{height:clamp(40px,8vw,60px);width:auto;border-radius:15px;transition:transform .3s ease}
+.header img:hover{transform:scale(1.05)}
+.header-text{flex:1;min-width:0}
+.header-greeting{font-size:clamp(.85rem,2.5vw,1rem);color:var(--accent);font-weight:600;margin-bottom:4px}
+.header-text h1{font-size:clamp(1.3rem,4vw,2rem);font-weight:700;line-height:1.3}
+.header-text p{margin:5px 0 10px;color:var(--text-secondary);font-size:clamp(.9rem,2.5vw,1.1rem)}
+
+.theme-toggle,.a11y-controls{position:fixed;top:20px;z-index:1000;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid rgba(14,165,233,.2);box-shadow:0 4px 15px rgba(14,165,233,.15);color:var(--accent)}
+.dark-mode .theme-toggle,.dark-mode .a11y-controls{background:rgba(30,41,59,.85);border-color:rgba(56,189,248,.2);box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.theme-toggle{right:20px;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.3rem;padding:0;transition:transform .3s ease}
+.theme-toggle:hover{transform:rotate(180deg) scale(1.1)}
+.a11y-controls{right:80px;height:50px;display:flex;align-items:center;gap:2px;padding:0 6px;border-radius:25px}
+.a11y-controls button{min-width:40px;height:40px;border:none;border-radius:50%;background:transparent;color:var(--accent);font-size:16px;font-weight:700;cursor:pointer}
+.a11y-controls button:hover:not(:disabled){background:var(--tag-bg)}
+.a11y-controls button:disabled{opacity:.35;cursor:not-allowed}
+
+h2{color:var(--accent);margin:clamp(25px,5vw,40px) 0 clamp(15px,3vw,25px);font-size:clamp(1.4rem,4vw,1.8rem);font-weight:700;animation:fadeInUp .6s ease;display:flex;align-items:center;gap:10px;padding:0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(200px,40vw,280px),1fr));gap:clamp(15px,3vw,25px);margin-bottom:clamp(20px,4vw,40px)}
+.card{background:var(--card-bg);padding:clamp(15px,3vw,25px);border-radius:var(--border-radius);box-shadow:var(--shadow);transition:all .3s ease;text-decoration:none;color:var(--text-primary);display:flex;flex-direction:column;position:relative;animation:fadeInUp .6s ease;border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);overflow:hidden;font:inherit;text-align:left;width:100%}
+button.card{cursor:pointer}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-hover));transform:scaleX(0);transition:transform .3s ease}
+.card:hover::before{transform:scaleX(1)}
+.card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--shadow-hover);border-color:rgba(14,165,233,.3)}
+.card.recurrent{background:var(--recurrent-bg);border-left:4px solid var(--accent)}
+.card h3{margin:0 0 clamp(8px,2vw,12px);font-size:clamp(1rem,3vw,1.2rem);color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:700;flex-wrap:wrap}
+.card p{font-size:clamp(.85rem,2.5vw,.95rem);color:var(--text-link);line-height:1.5;font-weight:500;flex:1}
+.card-link{color:inherit;text-decoration:none;display:block}
+.zoom-details-trigger{background:none;border:none;font:inherit;font-size:clamp(.75rem,2vw,.85rem);color:var(--text-link);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block;font-weight:600;padding:2px 0}
+.zoom-details-trigger:hover{color:var(--accent-hover)}
+.next-meeting{margin-top:10px;font-size:clamp(.8rem,2.5vw,.9rem);color:var(--text-link);font-weight:700;padding:8px 12px;background:rgba(14,165,233,.1);border-radius:10px;display:block;width:fit-content}
+.card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.meta-tag{font-size:.75rem;background:var(--tag-bg);color:var(--tag-text);padding:3px 8px;border-radius:6px;font-weight:600}
+
+/* Botón Compartir con avión de papel */
+.card-footer{margin-top:auto;padding-top:14px}
+.btn-whatsapp{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;background:rgba(37,211,102,.1);color:#128c7e;
+  border:1px solid rgba(37,211,102,.25);border-radius:12px;
+  padding:10px 14px;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .25s;font-family:inherit;
+}
+.btn-whatsapp svg{width:18px;height:18px;flex-shrink:0}
+.btn-whatsapp:hover{background:#25d366;color:#fff;border-color:#25d366;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,.35)}
+.btn-whatsapp:hover svg path{stroke:#fff}
+.dark-mode .btn-whatsapp{color:#4ade80}
+
+/* Anuncios */
+.anuncios-container{display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(20px,4vw,40px)}
+.anuncio-card{
+  background:var(--card-bg);border-radius:var(--border-radius);
+  padding:clamp(16px,3vw,24px);border-left:5px solid var(--anuncio-info);
+  box-shadow:var(--shadow);animation:fadeInUp .5s ease;
+  border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);
+  position:relative;overflow:hidden;
+}
+.anuncio-card.urgente{border-left-color:var(--anuncio-urgente)}
+.anuncio-card.exito{border-left-color:var(--anuncio-exito)}
+.anuncio-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.anuncio-titulo{font-size:clamp(1rem,3vw,1.15rem);font-weight:700;color:var(--text-primary);flex:1}
+.anuncio-tipo{font-size:.75rem;padding:4px 10px;border-radius:12px;font-weight:600;color:#fff}
+.anuncio-tipo.info{background:var(--anuncio-info)}
+.anuncio-tipo.urgente{background:var(--anuncio-urgente);animation:pulse 1.5s infinite}
+.anuncio-tipo.exito{background:var(--anuncio-exito)}
+.anuncio-mensaje{font-size:clamp(.9rem,2.5vw,1rem);color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
+.anuncio-fecha{font-size:.75rem;color:var(--text-secondary);opacity:.7}
+
+.events-compact{display:flex;gap:12px;overflow-x:auto;padding:10px 5px 15px;margin-bottom:30px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.event-chip{flex:0 0 auto;background:var(--event-chip-bg);padding:12px 16px;border-radius:15px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px rgba(14,165,233,.08);scroll-snap-align:start;min-width:220px;max-width:360px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);transition:all .3s ease}
+.event-chip:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(14,165,233,.15)}
+.notification-dot{width:10px;height:10px;background:var(--notification-dot);border-radius:50%;flex-shrink:0;animation:dotPulse 2s ease-in-out infinite}
+.chip-content{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.chip-content strong{font-size:.9rem;color:var(--event-chip-text);line-height:1.3}
+.chip-content span{font-size:.8rem;color:var(--event-chip-date)}
+.chip-location{font-size:.75rem;color:var(--text-secondary)}
+.chip-countdown{font-size:.75rem;color:var(--accent);font-weight:700;margin-top:2px}
+.events-empty{color:var(--text-secondary);padding:10px 5px}
+.events-hint{text-align:center;color:var(--text-secondary);font-size:.85rem;margin-top:-10px;margin-bottom:20px}
+.events-hint svg{animation:slideLeftRight 2s ease-in-out infinite;vertical-align:middle;margin-right:5px}
+
+footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-size:clamp(.75rem,2vw,.9rem);color:var(--footer-text);background:rgba(255,255,255,.55);backdrop-filter:blur(10px);border-radius:var(--border-radius);border:1px solid rgba(255,255,255,.4);box-shadow:0 4px 20px rgba(14,165,233,.1)}
+.dark-mode footer{background:rgba(15,23,42,.6);border-color:rgba(56,189,248,.15)}
+.footer-content{display:flex;flex-direction:column;align-items:center;gap:15px}
+.footer-admin-link{color:var(--footer-text);opacity:.4;text-decoration:none;font-size:.75rem;transition:opacity .2s}
+.footer-admin-link:hover{opacity:.8}
+
+.modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(15,23,42,.6);justify-content:center;align-items:center;backdrop-filter:blur(6px)}
+.modal-content{background:var(--modal-bg);padding:clamp(20px,4vw,30px);border-radius:var(--border-radius);max-width:450px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--text-primary);animation:fadeInUp .4s ease;border:1px solid rgba(255,255,255,.4)}
+.modal-content p{margin-bottom:6px}
+.modal-content a{color:var(--accent);word-break:break-all;font-weight:600}
+.close-btn{background:none;border:none;font-size:1.8rem;color:var(--text-secondary);float:right;cursor:pointer;padding:4px 8px;border-radius:8px;line-height:1}
+.close-btn:hover{background:var(--tag-bg);color:var(--accent)}
+.copy-btn{margin:20px auto 0;background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff;border:none;padding:12px 24px;border-radius:12px;cursor:pointer;font-size:.95rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;min-width:180px}
+.dark-mode .copy-btn{color:#0f172a}
+.copy-btn:hover{transform:translateY(-2px)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:12px 24px;border-radius:25px;z-index:10001;font-weight:500;font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s ease}
+.dark-mode .toast{color:#0f172a}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#backToTop{position:fixed;bottom:20px;right:20px;width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;opacity:0;visibility:hidden;transition:all .3s ease;z-index:999}
+.dark-mode #backToTop{color:#0f172a}
+#backToTop.show{opacity:1;visibility:visible}
+@media (min-width:768px){#backToTop{display:none!important}}
+@media (max-width:768px){
+  .header{flex-direction:column;text-align:center;padding:20px 15px}
+  .header-text{width:100%}
+  .grid{grid-template-columns:1fr}
+  .event-chip{min-width:200px;padding:10px 12px}
+  .a11y-controls{top:auto;bottom:20px;right:auto;left:20px}
+}
+@media (max-width:480px){
+  body{padding:15px 10px}
+  .card{padding:18px 15px}
+  .modal-content{padding:20px 15px;width:95%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.skeleton{background:var(--card-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);border:1px solid rgba(255,255,255,.6);animation:pulse 1.5s infinite;min-height:120px}
+.empty-state{color:var(--text-secondary);text-align:center;padding:30px 20px;font-size:.95rem;grid-column:1/-1}
+</style>
 </head>
 <body id="body">
-  <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
+<button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/oscuro" title="Cambiar tema">🌓</button>
+<div class="a11y-controls" role="group" aria-label="Tamaño del texto">
+  <button id="fontDown" type="button" aria-label="Reducir tamaño del texto">A−</button>
+  <button id="fontReset" type="button" aria-label="Tamaño de texto normal">A</button>
+  <button id="fontUp" type="button" aria-label="Aumentar tamaño del texto">A+</button>
+</div>
 
-  <div class="container">
-    <div class="header">
-      <img src="general/logo.jpeg" alt="Logo del Tablero Digital Altos del Raco">
-      <div class="header-text">
-        <!-- NUEVO: Elemento para el saludo contextual -->
-        <div class="header-greeting" id="headerGreeting"></div>
-        <h1>Tablero digital Altos del Raco</h1>
-        <p>Bienvenidos al tablero digital de Altos del Raco</p>
-        <div class="tags">
-          <span class="tag">📅 Actualizado 05-12-2026</span>
-        </div>
-      </div>
+<div class="container">
+  <div class="header">
+    <img src="general/logo.jpeg" alt="Logo del Tablero Digital Altos del Raco">
+    <div class="header-text">
+      <div class="header-greeting" id="headerGreeting"></div>
+      <h1>Tablero digital Altos del Raco</h1>
+      <p>Bienvenidos al tablero digital de Altos del Raco</p>
     </div>
+  </div>
 
-    <!-- RESUMEN DE HOY -->
-    <div class="grid" id="serviceReminder" style="display:none;"></div>
+  <!-- ANUNCIOS DE LA SEMANA -->
+  <div id="anunciosContainer" class="anuncios-container"></div>
 
-    <!-- PRÓXIMOS EVENTOS -->
-    <h2>📅 Próximos Eventos</h2>
-    <div class="events-compact">
-      <!--div class="event-chip" data-date="2026-11-13">
-        <div class="notification-dot" aria-label="Evento próximo"></div>
-        <div class="chip-content">
-          <strong>Asamblea Regional - Salón de Asambleas El Trébol</strong>
-          <span>vie, 13 de nov – dom, 15 de nov de 2026</span>
-          <div class="chip-countdown"></div>
-        </div>
-      </div-->
+  <h2>📅 Próximos Eventos</h2>
+  <div class="events-compact" id="eventsList">
+    <div class="skeleton" style="min-height:80px"></div>
+  </div>
+  <div class="events-hint" id="eventsHint">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Desliza para ver más eventos
+  </div>
 
-      <!-- NUEVO EVENTO AGREGADO -->
-      <div class="event-chip" data-date="2026-12-29">
-        <div class="notification-dot" aria-label="Evento próximo"></div>
-        <div class="chip-content">
-          <strong>Visita a la congregación del superintendente de circuito</strong>
-          <span>mar, 29 de dic de 2026 – dom, 3 de ene de 2027</span>
-          <div class="chip-location">📍 Altos del Raco - Puente Alto</div>
-          <div class="chip-countdown"></div>
-        </div>
-      </div>
+  <h2>📁 Archivos de <span id="monthName"></span></h2>
+  <div class="grid" id="archivosMensualesGrid">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
 
-      <div class="event-chip" data-date="2027-02-13">
-        <div class="notification-dot" aria-label="Evento próximo"></div>
-        <div class="chip-content">
-          <strong>Asamblea de circuito con el superintendente de circuito</strong>
-          <span>sáb, 13 de feb de 2027 · Todo el día</span>
-          <div class="chip-location">📍 Puente Alto</div>
-          <div class="chip-countdown"></div>
-        </div>
-      </div>
-      
-      <div class="event-chip" data-date="2027-03-22">
-        <div class="notification-dot" aria-label="Evento próximo"></div>
-        <div class="chip-content">
-          <strong>Conmemoración</strong>
-          <span>Lun, 22 de mar de 2027 · Todo el día</span>
-          <div class="chip-location"></div>
-          <div class="chip-countdown"></div>
-        </div>
-      </div>
-  
-    </div>
-    <div class="events-hint">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M5 12h14M12 5l7 7-7 7"/>
-      </svg>
-      Desliza para ver más eventos
-    </div>
-
-    <h2>📁 Archivos de Diciembre</h2>
-    <div class="grid">
-      <a href="programas/VMC_2026.pdf" target="_blank" class="card">
-        <h3 title="Programa de la reunión de Vida y Ministerio Cristián">🗓️ Programa reunión (VMC)</h3>
-        <p>Calendario · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📅 2026</span>
-        </div>
-      </a>
-      <a href="programas/Programa_predicacion_2026.pdf" target="_blank" class="card">
-        <h3 title="Programa de predicación del mes">🗓️ Programa de predicación</h3>
-        <p>Fechas y territorios · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📅 2026</span>
-        </div>
-      </a>
-      <a href="programas/Privilegios_2026.pdf" target="_blank" class="card">
-        <h3 title="Privilegios de servicio">🎤 Privilegios</h3>
-        <p>Audio · Video · Micrófonos · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📅 2026</span>
-        </div>
-      </a>
-      <a href="programas/discursos_2026.pdf" target="_blank" class="card">
-        <h3 title="Programa de discursos públicos">📢 Programa discursos</h3>
-        <p>Calendario de discursos · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📅 2026</span>
-        </div>
-      </a>
-    </div>
-
-    <h2>📹 Reuniones Zoom</h2>
-    <div class="grid">
-      <a href="https://jworg.zoom.us/j/83830674412" target="_blank" class="card recurrent" tabindex="0">
+  <h2>📹 Reuniones Zoom</h2>
+  <div class="grid">
+    <div class="card recurrent">
+      <a class="card-link" href="https://jworg.zoom.us/j/83830674412" target="_blank" rel="noopener">
         <h3 title="Únete a las reuniones semanales por Zoom">🔗 Únete a las reuniones</h3>
         <p>Martes 20:00 · Sábado 18:00</p>
-        <div class="next-meeting" id="nextMeeting">Cargando...</div>
-        <span class="zoom-details-trigger" id="openZoomDetails">Ver ID y código de acceso</span>
       </a>
-    </div>
-
-    <h2>📚 Archivos Generales</h2>
-    <div class="grid">
-      <a href="general/Puntos_predicacion_publica.pdf" target="_blank" class="card">
-        <h3 title="Puntos bíblicos para la predicación pública">💬 Puntos para la Predicación Pública</h3>
-        <p>Documento · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📌 Permanente</span>
-        </div>
-      </a>
-      <a href="general/MAPA_ADR_2025_2.pdf" target="_blank" class="card">
-        <h3 title="Mapa con zonas de predicación 2025">🗺️ Mapa ADR</h3>
-        <p>Documento · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📌 Permanente</span>
-        </div>
-      </a>
-      <a href="general/grupos_predicacion.pdf" target="_blank" class="card">
-        <h3 title="Grupos asignados para la predicación">👥 Grupos de Predicación</h3>
-        <p>Documento · PDF</p>
-        <div class="card-meta">
-          <span class="meta-tag">📄 PDF</span>
-          <span class="meta-tag">📌 Permanente</span>
-        </div>
-      </a>
-      <div class="card" id="transferenciaCard" tabindex="0">
-        <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
-        <p>Cuenta bancaria · Copiar fácilmente</p>
-        <div class="card-meta">
-          <span class="meta-tag">💰 Donaciones</span>
-        </div>
-      </div>
-    </div>
-
-    <footer>
-      <div class="footer-content">
-        <div class="footer-copyright">
-          © Altos del Raco – Tablero digital actualizado.
-        </div>
-        <a href="herramientas.html" class="footer-tools-link">
-          <span>🔧</span> Herramientas Congregación
-        </a>
-      </div>
-    </footer>
-  </div>
-
-  <button id="backToTop" aria-label="Volver al inicio">↑</button>
-  <div class="toast" id="toast"></div>
-
-  <!-- Modales -->
-  <div id="transferModal" class="modal" role="dialog" aria-labelledby="transferModalTitle">
-    <div class="modal-content">
-      <button class="close-btn" id="closeModal" aria-label="Cerrar ventana de transferencia">&times;</button>
-      <h3 id="transferModalTitle" style="margin-top:0; color:var(--accent);">Datos de Transferencia</h3>
-      <p><strong>Banco:</strong> Banco de Chile</p>
-      <p><strong>Tipo de cuenta:</strong> Cuenta Vista</p>
-      <p><strong>Número de cuenta:</strong> 75225240</p>
-      <p><strong>RUT:</strong> 9.372.286-8</p>
-      <p><strong>Nombre:</strong> Jorge Barrera</p>
-      <p><strong>Correo:</strong> cuentas.altosdelraco@gmail.com</p>
-      <button class="copy-btn" id="copyData">📋 Copiar datos</button>
+      <div class="next-meeting" id="nextMeeting">Cargando...</div>
+      <button type="button" class="zoom-details-trigger" id="openZoomDetails">Ver ID y código de acceso</button>
     </div>
   </div>
 
-  <div id="zoomModal" class="modal" role="dialog" aria-labelledby="zoomModalTitle">
-    <div class="modal-content">
-      <button class="close-btn" id="closeZoomModal" aria-label="Cerrar ventana de Zoom">&times;</button>
-      <h3 id="zoomModalTitle" style="margin-top:0; color:var(--accent);">Datos Acceso Zoom</h3>
-      <p><strong>Enlace:</strong> <a href="https://jworg.zoom.us/j/83830674412" target="_blank" rel="noopener">jworg.zoom.us/j/83830674412</a></p>
-      <p><strong>ID de reunión:</strong> 838 3067 4412</p>
-      <p><strong>Código de acceso:</strong> 306868</p>
-      <button class="copy-btn" id="copyZoomData">📋 Copiar todo</button>
-    </div>
+  <h2>📚 Archivos Generales</h2>
+  <div class="grid" id="archivosGeneralesGrid">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
   </div>
 
-  <script>
-    // ============================================
-    // NUEVO: SALUDO CONTEXTUAL
-    // ============================================
-    function actualizarSaludo() {
-      const hora = new Date().getHours();
-      const saludoEl = document.getElementById('headerGreeting');
-      let saludo;
-      
-      if (hora >= 6 && hora < 12) {
-        saludo = 'Buenos días, hermanos 👋';
-      } else if (hora >= 12 && hora < 19) {
-        saludo = 'Buenas tardes, hermanos 🌤️';
-      } else {
-        saludo = 'Buenas noches, hermanos 🌙';
-      }
-      
-      saludoEl.textContent = saludo;
+  <!-- Botón de transferencia FUERA del grid dinámico -->
+  <div class="grid" style="margin-top:-20px">
+    <button type="button" class="card" id="transferenciaCard" aria-haspopup="dialog">
+      <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
+      <p>Cuenta bancaria · Copiar fácilmente</p>
+      <div class="card-meta"><span class="meta-tag">💰 Donaciones</span></div>
+    </button>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div>© Altos del Raco – Tablero digital.</div>
+      <a href="admin.html" class="footer-admin-link">🔐 Admin</a>
+    </div>
+  </footer>
+</div>
+
+<button id="backToTop" aria-label="Volver al inicio">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div id="transferModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+  <div class="modal-content">
+    <button class="close-btn" type="button" data-close aria-label="Cerrar ventana de transferencia">&times;</button>
+    <h3 id="transferModalTitle" style="margin-top:0;color:var(--accent);">Datos de Transferencia</h3>
+    <div id="transferData">
+      <p style="color:var(--text-secondary);">Cargando...</p>
+    </div>
+    <button class="copy-btn" id="copyData" type="button">📋 Copiar datos</button>
+  </div>
+</div>
+
+<div id="zoomModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+  <div class="modal-content">
+    <button class="close-btn" type="button" data-close aria-label="Cerrar ventana de Zoom">&times;</button>
+    <h3 id="zoomModalTitle" style="margin-top:0;color:var(--accent);">Datos Acceso Zoom</h3>
+    <p><strong>Enlace:</strong> <a href="https://jworg.zoom.us/j/83830674412" target="_blank" rel="noopener">jworg.zoom.us/j/83830674412</a></p>
+    <p><strong>ID de reunión:</strong> 838 3067 4412</p>
+    <p><strong>Código de acceso:</strong> 306868</p>
+    <button class="copy-btn" id="copyZoomData" type="button">📋 Copiar todo</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function() {
+  'use strict';
+  console.log('🟢 Tablero cargado');
+
+  var MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var mesActual = MESES_ES[new Date().getMonth()];
+
+  var SB_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
+  var SB_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
+  var sb = null;
+  if (window.supabase) {
+    sb = window.supabase.createClient(SB_URL, SB_KEY);
+    console.log('✅ Supabase OK');
+  } else {
+    console.error('❌ SDK Supabase no cargó');
+  }
+
+  var DAY_MS = 86400000;
+  function parseLocal(str) { return new Date(str + 'T00:00:00'); }
+  function startOfToday() { var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function daysBetween(a,b) { return Math.round((a-b)/DAY_MS); }
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2500);
+  }
+  function store(k,v) { try{ localStorage.setItem(k,v); }catch(e){} }
+  function load(k) { try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  function actualizarSaludo() {
+    var h = new Date().getHours();
+    document.getElementById('headerGreeting').textContent =
+      h>=6 && h<12 ? 'Buenos días, hermanos 👋' :
+      h>=12 && h<19 ? 'Buenas tardes, hermanos 🌤️' : 'Buenas noches, hermanos 🌙';
+  }
+
+  window._eventos = [];
+  var transferData = {};
+  var anunciosActivos = [];
+
+  // ============================================================
+  // ANUNCIOS
+  // ============================================================
+  async function cargarAnuncios(){
+    if(!sb){
+      console.log('⚠️ Supabase no disponible para anuncios');
+      return;
+    }
+    console.log('🔄 Cargando anuncios...');
+    var res = await sb.from('anuncios').select('*').eq('activo', true).order('created_at',{ascending:false});
+    if(res.error){
+      console.error('❌ Error anuncios:', res.error);
+      return;
+    }
+    anunciosActivos = res.data || [];
+    console.log('📢 Anuncios cargados:', anunciosActivos.length);
+    renderAnuncios();
+  }
+
+  function renderAnuncios(){
+    var container = document.getElementById('anunciosContainer');
+    if(!container) return;
+
+    if(anunciosActivos.length === 0){
+      container.innerHTML = '';
+      return;
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2500);
+    container.innerHTML = '';
+    anunciosActivos.forEach(function(an){
+      var tipoIcon = an.tipo === 'urgente' ? '🚨' : an.tipo === 'exito' ? '✅' : 'ℹ️';
+      var tipoLabel = an.tipo === 'urgente' ? 'Urgente' : an.tipo === 'exito' ? 'Éxito' : 'Info';
+      var card = document.createElement('div');
+      card.className = 'anuncio-card ' + (an.tipo || 'info');
+      card.innerHTML = 
+        '<div class="anuncio-header">' +
+          '<span class="anuncio-titulo">' + tipoIcon + ' ' + an.titulo + '</span>' +
+          '<span class="anuncio-tipo ' + (an.tipo || 'info') + '">' + tipoLabel + '</span>' +
+        '</div>' +
+        '<div class="anuncio-mensaje">' + an.mensaje + '</div>' +
+        '<div class="anuncio-fecha">Publicado el ' + new Date(an.created_at).toLocaleDateString('es-CL', {day:'numeric',month:'long',year:'numeric'}) + '</div>';
+      container.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // EVENTOS
+  // ============================================================
+  async function cargarEventos(){
+    if(!sb){
+      console.log('⚠️ Supabase no disponible');
+      window._eventos = [];
+      return;
     }
-
-    function updateCountdowns() {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      document.querySelectorAll('.event-chip').forEach(chip => {
-        const dateStr = chip.dataset.date;
-        if (!dateStr) return;
-        
-        const eventDate = new Date(dateStr);
-        eventDate.setHours(0, 0, 0, 0);
-        
-        const diffTime = eventDate - today;
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        const countdownEl = chip.querySelector('.chip-countdown');
-        
-        if (!countdownEl) return;
-
-        if (diffDays < 0) {
-          countdownEl.textContent = 'Ya ocurrió';
-          countdownEl.style.color = 'var(--text-secondary)';
-        } else if (diffDays === 0) {
-          countdownEl.textContent = '🔥 ¡HOY!';
-          countdownEl.style.color = 'var(--notification-dot)';
-        } else if (diffDays === 1) {
-          countdownEl.textContent = '⏰ Mañana';
-        } else if (diffDays <= 7) {
-          countdownEl.textContent = `📅 En ${diffDays} días`;
-        } else if (diffDays <= 30) {
-          const weeks = Math.floor(diffDays / 7);
-          countdownEl.textContent = `📅 En ${weeks} semana${weeks > 1 ? 's' : ''}`;
-        } else {
-          const months = Math.floor(diffDays / 30);
-          countdownEl.textContent = `📅 En ${months} mes${months > 1 ? 'es' : ''}`;
-        }
-      });
-    }
-
-    const baseDate = new Date('2026-02-24');
-    const baseCleaningGroup = 3;
-    const baseSaturday = new Date('2026-02-21');
-    const baseHospitalityGroup = 2;
-
-    function getDayName(date) {
-      const days = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-      return days[date.getDay()];
-    }
-
-    function getMonthName(date) {
-      const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-      return months[date.getMonth()];
-    }
-
-    function formatDate(date) {
-      const dayName = getDayName(date);
-      const day = date.getDate();
-      const month = getMonthName(date);
-      const year = date.getFullYear();
-      return `${dayName}, ${day} de ${month} de ${year}`;
-    }
-
-    function calculateGroup(baseDate, baseGroup, targetDate) {
-      const diffTime = targetDate - baseDate;
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-      const meetingsPassed = Math.floor(diffDays / 3.5);
-      const group = ((baseGroup - 1 + meetingsPassed) % 5) + 1;
-      return group;
-    }
-
-    function calculateCleaningGroup(meetingDate) {
-      return calculateGroup(baseDate, baseCleaningGroup, meetingDate);
-    }
-
-    function calculateHospitalityGroup(saturdayDate) {
-      return calculateGroup(baseSaturday, baseHospitalityGroup, saturdayDate);
-    }
-
-    function findNextMeetingDay() {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      let nextDay = new Date(today);
-      while (nextDay.getDay() !== 2 && nextDay.getDay() !== 6) {
-        nextDay.setDate(nextDay.getDate() + 1);
-      }
-      return nextDay;
-    }
-
-    function isToday(date) {
-      const today = new Date();
-      return date.toDateString() === today.toDateString();
-    }
-
-    function updateServiceReminder() {
-      const nextMeetingDay = findNextMeetingDay();
-      const isTodayMeeting = isToday(nextMeetingDay);
-      const isSaturday = (nextMeetingDay.getDay() === 6);
-      
-      const cleaningGroup = calculateCleaningGroup(nextMeetingDay);
-      const hospitalityGroup = isSaturday ? calculateHospitalityGroup(nextMeetingDay) : null;
-      const dateStr = formatDate(nextMeetingDay);
-      
-      const calendarIcon = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      `;
-      
-      let html = `
-        <div class="card reminder">
-          <h3>📋 Próximo servicio</h3>
-          <div class="service-date-row">
-            ${calendarIcon}
-            <span class="service-date">${dateStr} ${isTodayMeeting ? '<span style="color: #d97706; font-weight: 700;">(HOY)</span>' : ''}</span>
-          </div>
-          <div class="service-badges">
-            <div class="service-badge ${isTodayMeeting ? 'today' : ''}">
-              <span>🧹</span> Limpieza: Grupo ${cleaningGroup}
-            </div>
-      `;
-      
-      if (isSaturday && hospitalityGroup) {
-        html += `
-            <div class="service-badge ${isTodayMeeting ? 'today' : ''}">
-              <span>🤝</span> Hospitalidad: Grupo ${hospitalityGroup}
-            </div>
-        `;
-      }
-      
-      html += `</div></div>`;
-      document.getElementById('serviceReminder').innerHTML = html;
-    }
-
-    function getNextMeetingText() {
-      const now = new Date();
-      const day = now.getDay();
-      const hours = now.getHours();
-      const minutes = now.getMinutes();
-      const currentMinutes = hours * 60 + minutes;
-
-      if (day === 6 && currentMinutes < 18 * 60) return "Hoy a las 18:00";
-      if (day === 2 && currentMinutes < 20 * 60) return "Hoy a las 20:00";
-
-      let daysToAdd;
-      if (day < 2) daysToAdd = 2 - day;
-      else if (day < 6) daysToAdd = 6 - day;
-      else daysToAdd = 2 + (7 - day);
-
-      const nextDate = new Date(now);
-      nextDate.setDate(now.getDate() + daysToAdd);
-      const options = { weekday: 'long', day: 'numeric', month: 'short' };
-      const formattedDate = nextDate.toLocaleDateString('es-ES', options);
-      const time = (nextDate.getDay() === 6) ? '18:00' : '20:00';
-      return `${formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1)} a las ${time}`;
-    }
-
-    const sunIcon = '☀️';
-    const moonIcon = '🌙';
-    const body = document.getElementById('body');
-    const themeToggle = document.getElementById('themeToggle');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const savedTheme = localStorage.getItem('theme');
-
-    function setTheme(theme) {
-      if (theme === 'dark') {
-        body.classList.remove('dark-auto');
-        body.classList.add('dark-mode');
-        themeToggle.textContent = sunIcon;
-        localStorage.setItem('theme', 'dark');
-      } else {
-        body.classList.remove('dark-mode', 'dark-auto');
-        themeToggle.textContent = moonIcon;
-        localStorage.setItem('theme', 'light');
-      }
-    }
-
-    if (savedTheme === 'dark') setTheme('dark');
-    else if (savedTheme === 'light') setTheme('light');
-    else if (prefersDark) {
-      body.classList.add('dark-auto');
-      themeToggle.textContent = sunIcon;
+    var res = await sb.from('eventos').select('*').order('start_date',{ascending:true});
+    if(res.error){
+      console.error('❌ Error eventos:', res.error);
+      window._eventos = [];
     } else {
-      themeToggle.textContent = moonIcon;
+      window._eventos = res.data || [];
+      console.log('📅 Eventos cargados:', window._eventos.length);
+    }
+  }
+
+  function renderEventos() {
+    var today = startOfToday();
+    var list = document.getElementById('eventsList');
+
+    var vigentes = (window._eventos || []).filter(function(e){
+      var endDate = e.end_date ? parseLocal(e.end_date) : parseLocal(e.start_date);
+      return daysBetween(endDate, today) >= 0;
+    });
+
+    list.innerHTML = '';
+    document.getElementById('eventsHint').style.display = vigentes.length>1 ? '' : 'none';
+
+    if (!vigentes.length) {
+      list.innerHTML = '<p class="events-empty">No hay eventos próximos por ahora.</p>';
+      return;
     }
 
-    themeToggle.addEventListener('click', () => {
-      if (body.classList.contains('dark-mode') || body.classList.contains('dark-auto')) {
-        setTheme('light');
-      } else {
-        setTheme('dark');
+    vigentes.forEach(function(e){
+      var start = daysBetween(parseLocal(e.start_date), today);
+      var end = daysBetween(parseLocal(e.end_date || e.start_date), today);
+      var cd;
+      if (start<=0 && end>=0) cd = start===0 ? '🔥 ¡HOY!' : '🔥 En curso';
+      else if (start===1) cd = '⏰ Mañana';
+      else if (start<=7) cd = '📅 En '+start+' días';
+      else if (start<=30) { var w=Math.floor(start/7); cd='📅 En '+w+' semana'+(w>1?'s':''); }
+      else { var m=Math.floor(start/30); cd='📅 En '+m+' mes'+(m>1?'es':''); }
+
+      var chip = document.createElement('div');
+      chip.className = 'event-chip';
+      chip.innerHTML = '<div class="notification-dot" aria-hidden="true"></div><div class="chip-content"><strong></strong><span></span><div class="chip-location"></div><div class="chip-countdown"></div></div>';
+      chip.querySelector('strong').textContent = e.titulo;
+      chip.querySelector('span').textContent = e.texto || e.start_date;
+      if (e.lugar) chip.querySelector('.chip-location').textContent = '📍 '+e.lugar;
+      chip.querySelector('.chip-countdown').textContent = cd;
+      list.appendChild(chip);
+    });
+  }
+
+  function getNextMeetingText(){
+    var now=new Date(); var day=now.getDay(); var mins=now.getHours()*60+now.getMinutes();
+    if(day===6 && mins<18*60) return 'Hoy a las 18:00';
+    if(day===2 && mins<20*60) return 'Hoy a las 20:00';
+    var add;
+    if(day<2) add=2-day; else if(day<6) add=6-day; else add=2+(7-day);
+    var next=new Date(now); next.setDate(now.getDate()+add);
+    var f=next.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'});
+    return f.charAt(0).toUpperCase()+f.slice(1)+' a las '+(next.getDay()===6?'18:00':'20:00');
+  }
+
+  function refreshAll(){
+    actualizarSaludo();
+    document.getElementById('nextMeeting').textContent='📅 Próxima reunión: '+getNextMeetingText();
+    renderEventos();
+  }
+
+  // ============================================================
+  // ARCHIVOS CON BOTÓN COMPARTIR (AVIÓN DE PAPEL)
+  // ============================================================
+  function crearCard(doc, etiquetaMes){
+    var card=document.createElement('div');
+    card.className='card';
+    card.style.cursor='pointer';
+    card.addEventListener('click', function(e){
+      if(!e.target.closest('.btn-whatsapp')){
+        window.open(doc.url, '_blank');
       }
     });
+    
+    var icono = doc.icono || '📄';
+    
+    card.innerHTML =
+      '<h3>'+icono+' '+doc.nombre+'</h3>' +
+      '<p>'+(doc.descripcion||'Documento PDF')+'</p>' +
+      '<div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span></div>' +
+      '<div class="card-footer"><button class="btn-whatsapp" data-titulo="'+doc.nombre+'" data-url="'+doc.url+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>Compartir</button></div>';
+    return card;
+  }
 
-    const backToTopButton = document.getElementById('backToTop');
-    window.addEventListener('scroll', () => {
-      backToTopButton.classList.toggle('show', window.scrollY > 300);
-    });
-    backToTopButton.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    function resetCopyButton(btn, original) {
-      btn.innerHTML = original;
+  async function cargarArchivos(){
+    var gridM=document.getElementById('archivosMensualesGrid');
+    var gridG=document.getElementById('archivosGeneralesGrid');
+    if(!sb){
+      gridM.innerHTML='<p class="empty-state">⚠️ No se pudo conectar.</p>';
+      gridG.innerHTML='<p class="empty-state">⚠️ No se pudo conectar.</p>';
+      return;
     }
+    var res=await sb.from('documentos').select('*').order('created_at',{ascending:false});
+    console.log('📊 Docs BD:', res.data, 'Error:', res.error);
+    if(res.error){
+      gridM.innerHTML='<p class="empty-state">⚠️ Error: '+res.error.message+'</p>';
+      gridG.innerHTML='<p class="empty-state">⚠️ Error: '+res.error.message+'</p>';
+      return;
+    }
+    var todos=res.data||[];
+    var mensuales=todos.filter(function(d){return d.categoria==='mensual' && d.mes===mesActual;});
+    if(mensuales.length===0){
+      mensuales=todos.filter(function(d){return d.categoria==='mensual';});
+      if(mensuales.length>0) console.log('ℹ️ Sin archivos de '+mesActual+', mostrando todos los mensuales');
+    }
+    var generales=todos.filter(function(d){return d.categoria==='general';});
+    console.log('📁 Mensuales: '+mensuales.length+' | 📚 Generales: '+generales.length);
+    gridM.innerHTML='';
+    if(mensuales.length===0) gridM.innerHTML='<p class="empty-state">📭 Aún no hay archivos para '+mesActual+'.</p>';
+    else mensuales.forEach(function(d){gridM.appendChild(crearCard(d,'📅 '+(d.mes||mesActual)));});
+    gridG.innerHTML='';
+    if(generales.length===0) gridG.innerHTML='<p class="empty-state">📭 Aún no hay archivos generales.</p>';
+    else generales.forEach(function(d){gridG.appendChild(crearCard(d,'📌 Permanente'));});
+    
+    bindWhatsAppButtons();
+  }
 
-    const transferModal = document.getElementById('transferModal');
-    document.getElementById('transferenciaCard')?.addEventListener('click', () => {
-      transferModal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-    });
-    document.getElementById('closeModal')?.addEventListener('click', () => {
-      transferModal.style.display = 'none';
-      document.body.style.overflow = '';
-    });
-    window.addEventListener('click', e => {
-      if (e.target === transferModal) {
-        transferModal.style.display = 'none';
-        document.body.style.overflow = '';
-      }
-    });
-
-    const copyDataBtn = document.getElementById('copyData');
-    if (copyDataBtn) {
-      const originalHTML = copyDataBtn.innerHTML;
-      copyDataBtn.addEventListener('click', () => {
-        const text = `Banco: Banco de Chile\nTipo de cuenta: Cuenta Vista\nNúmero de cuenta: 75225240\nRUT: 9.372.286-8\nNombre: Jorge Barrera\nCorreo: cuentas.altosdelraco@gmail.com`;
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(text).then(() => {
-            copyDataBtn.innerHTML = '✅ ¡Copiado!';
-            showToast('✅ Datos de transferencia copiados');
-            setTimeout(() => resetCopyButton(copyDataBtn, originalHTML), 2000);
-          }).catch(() => {
-            copyDataBtn.innerHTML = '⚠️ Error';
-            showToast('⚠️ Error al copiar');
-            setTimeout(() => resetCopyButton(copyDataBtn, originalHTML), 2500);
-          });
-        }
+  function bindWhatsAppButtons(){
+    document.querySelectorAll('.btn-whatsapp').forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var titulo = this.getAttribute('data-titulo');
+        var url = this.getAttribute('data-url');
+        var texto = encodeURIComponent('📄 ' + titulo + ' - Altos del Raco: ' + url);
+        window.open('https://wa.me/?text=' + texto, '_blank');
       });
+    });
+  }
+
+  // ============================================================
+  // TRANSFERENCIA
+  // ============================================================
+  async function cargarTransferencia(){
+    if(!sb){
+      console.log('⚠️ Supabase no disponible');
+      return;
     }
-
-    const zoomModal = document.getElementById('zoomModal');
-    document.getElementById('openZoomDetails')?.addEventListener('click', e => {
-      e.preventDefault();
-      zoomModal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-    });
-    document.getElementById('closeZoomModal')?.addEventListener('click', () => {
-      zoomModal.style.display = 'none';
-      document.body.style.overflow = '';
-    });
-    window.addEventListener('click', e => {
-      if (e.target === zoomModal) {
-        zoomModal.style.display = 'none';
-        document.body.style.overflow = '';
-      }
-    });
-
-    const copyZoomBtn = document.getElementById('copyZoomData');
-    if (copyZoomBtn) {
-      const originalHTML = copyZoomBtn.innerHTML;
-      copyZoomBtn.addEventListener('click', () => {
-        const text = `Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868`;
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(text).then(() => {
-            copyZoomBtn.innerHTML = '✅ ¡Copiado!';
-            showToast('✅ Datos de Zoom copiados');
-            setTimeout(() => resetCopyButton(copyZoomBtn, originalHTML), 2000);
-          }).catch(() => {
-            copyZoomBtn.innerHTML = '⚠️ Error';
-            showToast('⚠️ Error al copiar');
-            setTimeout(() => resetCopyButton(copyZoomBtn, originalHTML), 2500);
-          });
-        }
+    console.log('🔄 Cargando datos de transferencia...');
+    var res = await sb.from('configuracion').select('*');
+    console.log('📡 Respuesta Supabase:', res);
+    if(res.error){
+      console.error('❌ Error configuración:', res.error);
+      return;
+    }
+    if(res.data && res.data.length > 0){
+      res.data.forEach(function(item){
+        transferData[item.clave] = item.valor;
       });
+      console.log('💳 Configuración cargada:', transferData);
+    } else {
+      console.log('⚠️ No hay datos en la tabla configuracion');
     }
+  }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        transferModal.style.display = 'none';
-        zoomModal.style.display = 'none';
-        document.body.style.overflow = '';
-      }
-    });
+  function renderTransferencia(){
+    var container = document.getElementById('transferData');
+    if(!container) {
+      console.error('❌ No se encontró el elemento transferData');
+      return;
+    }
+    console.log('🎨 Renderizando transferencia con datos:', transferData);
+    if(Object.keys(transferData).length === 0){
+      container.innerHTML = '<p style="color:var(--text-secondary);">No hay datos configurados. Contacta al administrador.</p>';
+      return;
+    }
+    container.innerHTML = 
+      '<p><strong>Banco:</strong> ' + (transferData.banco || '-') + '</p>' +
+      '<p><strong>Tipo de cuenta:</strong> ' + (transferData.tipo_cuenta || '-') + '</p>' +
+      '<p><strong>Número de cuenta:</strong> ' + (transferData.numero_cuenta || '-') + '</p>' +
+      '<p><strong>RUT:</strong> ' + (transferData.rut || '-') + '</p>' +
+      '<p><strong>Nombre:</strong> ' + (transferData.nombre || '-') + '</p>' +
+      '<p><strong>Correo:</strong> ' + (transferData.correo || '-') + '</p>';
+    console.log('✅ Transferencia renderizada');
+  }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      // NUEVO: Llamar a actualizarSaludo al cargar
-      actualizarSaludo();
-      document.getElementById('nextMeeting').textContent = `📅 Próxima reunión: ${getNextMeetingText()}`;
-      updateServiceReminder();
-      updateCountdowns();
-      
-      setInterval(() => {
-        // NUEVO: Actualizar saludo cada minuto
-        actualizarSaludo();
-        document.getElementById('nextMeeting').textContent = `📅 Próxima reunión: ${getNextMeetingText()}`;
-        updateServiceReminder();
-        updateCountdowns();
-      }, 60000);
-    });
-  </script>
+  function getTransferenciaText(){
+    var text = 'Banco: ' + (transferData.banco || '') + '\n' +
+               'Tipo de cuenta: ' + (transferData.tipo_cuenta || '') + '\n' +
+               'Número de cuenta: ' + (transferData.numero_cuenta || '') + '\n' +
+               'RUT: ' + (transferData.rut || '') + '\n' +
+               'Nombre: ' + (transferData.nombre || '') + '\n' +
+               'Correo: ' + (transferData.correo || '');
+    console.log('📋 Texto de transferencia:', text);
+    return text;
+  }
+
+  // ============================================================
+  // TEMA
+  // ============================================================
+  var body=document.getElementById('body');
+  var themeToggle=document.getElementById('themeToggle');
+  var mq=window.matchMedia('(prefers-color-scheme:dark)');
+  function paintTheme(dark){body.classList.toggle('dark-mode',dark);themeToggle.textContent=dark?'☀️':'🌙';}
+  var savedTheme=load('theme');
+  paintTheme(savedTheme?savedTheme==='dark':mq.matches);
+  mq.addEventListener && mq.addEventListener('change',function(e){if(!load('theme'))paintTheme(e.matches);});
+  themeToggle.addEventListener('click',function(){var dark=!body.classList.contains('dark-mode');paintTheme(dark);store('theme',dark?'dark':'light');});
+
+  // ============================================================
+  // TAMAÑO DE LETRA
+  // ============================================================
+  var FONT_STEPS=[0.875,1,1.125,1.25,1.5];
+  var fontIndex=1;
+  var savedFont=parseInt(load('fontIndex'),10);
+  if(!isNaN(savedFont)&&savedFont>=0&&savedFont<FONT_STEPS.length) fontIndex=savedFont;
+  function applyFontSize(i){
+    fontIndex=Math.max(0,Math.min(FONT_STEPS.length-1,i));
+    document.documentElement.style.fontSize=(FONT_STEPS[fontIndex]*100)+'%';
+    document.getElementById('fontDown').disabled=fontIndex===0;
+    document.getElementById('fontUp').disabled=fontIndex===FONT_STEPS.length-1;
+    store('fontIndex',fontIndex);
+  }
+  document.getElementById('fontDown').addEventListener('click',function(){applyFontSize(fontIndex-1);});
+  document.getElementById('fontUp').addEventListener('click',function(){applyFontSize(fontIndex+1);});
+  document.getElementById('fontReset').addEventListener('click',function(){applyFontSize(1);});
+  applyFontSize(fontIndex);
+
+  // ============================================================
+  // VOLVER ARRIBA
+  // ============================================================
+  var backToTop=document.getElementById('backToTop');
+  window.addEventListener('scroll',function(){backToTop.classList.toggle('show',window.scrollY>300);});
+  backToTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+  // ============================================================
+  // MODALES
+  // ============================================================
+  var lastFocus=null, openModalEl=null;
+  function openModal(modal,trigger){lastFocus=trigger;openModalEl=modal;modal.style.display='flex';document.body.style.overflow='hidden';modal.querySelector('[data-close]').focus();}
+  function closeModal(){if(!openModalEl)return;openModalEl.style.display='none';openModalEl=null;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
+  document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
+  document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+
+  function bindTransferencia() {
+    var transferenciaCard = document.getElementById('transferenciaCard');
+    if (transferenciaCard) {
+      var nuevo = transferenciaCard.cloneNode(true);
+      transferenciaCard.parentNode.replaceChild(nuevo, transferenciaCard);
+      nuevo.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('🔔 Click en transferencia');
+        renderTransferencia();
+        openModal(document.getElementById('transferModal'), this);
+        setupCopy('copyData', getTransferenciaText(), '✅ Datos de transferencia copiados');
+      });
+    } else {
+      setTimeout(bindTransferencia, 200);
+    }
+  }
+  bindTransferencia();
+
+  var openZoomDetails = document.getElementById('openZoomDetails');
+  if (openZoomDetails) openZoomDetails.addEventListener('click',function(){openModal(document.getElementById('zoomModal'),this);});
+
+  function setupCopy(btnId,text,okMsg){
+    var btn=document.getElementById(btnId); if(!btn) return;
+    var original=btn.innerHTML;
+    var nuevo = btn.cloneNode(true);
+    btn.parentNode.replaceChild(nuevo, btn);
+    nuevo.addEventListener('click',async function(){try{await navigator.clipboard.writeText(text);nuevo.innerHTML='✅ ¡Copiado!';showToast(okMsg);setTimeout(function(){nuevo.innerHTML=original;},2000);}catch(e){nuevo.innerHTML='⚠️ Error';showToast('⚠️ Error al copiar');setTimeout(function(){nuevo.innerHTML=original;},2500);}});
+  }
+  setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
+
+  // ============================================================
+  // INICIO
+  // ============================================================
+  document.getElementById('monthName').textContent=mesActual;
+
+  Promise.all([cargarEventos(), cargarAnuncios(), cargarTransferencia()]).then(function(){
+    refreshAll();
+    renderTransferencia();
+    cargarArchivos();
+  });
+
+  setInterval(function(){
+    refreshAll();
+    cargarArchivos();
+    cargarAnuncios();
+  }, 60000);
+})();
+</script>
 </body>
 </html>
