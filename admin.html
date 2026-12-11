@@ -29,8 +29,9 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .login-card p{color:var(--text-sec);font-size:.9rem;margin-bottom:28px;line-height:1.5}
 .field{text-align:left;display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
 .field label{font-size:.85rem;font-weight:600;color:var(--text)}
-.field input,.field select{border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text);outline:none;transition:all .2s;width:100%}
-.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(3,105,161,.1)}
+.field input,.field select,.field textarea{border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text);outline:none;transition:all .2s;width:100%}
+.field textarea{min-height:100px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(3,105,161,.1)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font:inherit;font-weight:600;border-radius:14px;transition:all .25s;font-size:.95rem}
 .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff;width:100%;padding:16px;font-size:1rem;box-shadow:0 4px 16px rgba(3,105,161,.3)}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(3,105,161,.4)}
@@ -81,6 +82,8 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .btn-del:hover{background:rgba(244,63,94,.2)}
 .btn-copy{background:rgba(16,185,129,.1);color:var(--ok)}
 .btn-copy:hover{background:rgba(16,185,129,.2)}
+.btn-share{background:rgba(37,211,102,.1);color:#25d366}
+.btn-share:hover{background:rgba(37,211,102,.2)}
 .empty{text-align:center;color:var(--text-sec);padding:30px 20px;font-size:.95rem}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card-bg);border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.08);display:flex;justify-content:space-around;padding:8px 0;z-index:100;backdrop-filter:blur(10px)}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;color:var(--text-sec);text-decoration:none;font-size:.75rem;font-weight:600;transition:all .2s;border:none;background:none;cursor:pointer}
@@ -142,6 +145,44 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
     <div class="stat-card">
       <div class="stat-number" id="statGeneral">0</div>
       <div class="stat-label">Generales</div>
+    </div>
+  </div>
+
+  <!-- ANUNCIOS -->
+  <div class="card">
+    <h2>📢 Anuncios de la Semana</h2>
+    <form id="anuncioForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Título *</label>
+          <input type="text" id="anuncioTitulo" placeholder="Ej: Reunión especial este sábado" required>
+        </div>
+        <div class="field full">
+          <label>Mensaje *</label>
+          <textarea id="anuncioMensaje" placeholder="Ej: Este sábado la reunión será a las 17:00 en el Salón del Reino..." required></textarea>
+        </div>
+        <div class="field">
+          <label>Tipo</label>
+          <select id="anuncioTipo">
+            <option value="info">ℹ️ Información</option>
+            <option value="urgente">🚨 Urgente</option>
+            <option value="exito">✅ Éxito / Agradecimiento</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select id="anuncioActivo">
+            <option value="true">✅ Activo</option>
+            <option value="false">⏸️ Pausado</option>
+          </select>
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary" id="anuncioBtn">➕ Publicar anuncio</button>
+        </div>
+      </div>
+    </form>
+    <div id="anunciosList" style="margin-top:24px">
+      <p class="empty">Cargando anuncios...</p>
     </div>
   </div>
 
@@ -291,7 +332,10 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav" id="bottomNav" style="display:none">
-  <button class="nav-item active" onclick="scrollToSection('uploadForm')">
+  <button class="nav-item active" onclick="scrollToSection('anuncioForm')">
+    <span class="icon">📢</span><span>Anuncios</span>
+  </button>
+  <button class="nav-item" onclick="scrollToSection('uploadForm')">
     <span class="icon">📤</span><span>Subir</span>
   </button>
   <button class="nav-item" onclick="scrollToSection('docList')">
@@ -339,14 +383,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('searchInput');
   const filterChips = document.querySelectorAll('.chip');
   const eventosList = document.getElementById('eventosList');
+  const anunciosList = document.getElementById('anunciosList');
 
   let allDocs = [];
   let allEventos = [];
+  let allAnuncios = [];
   let currentFilter = 'all';
   let currentSearch = '';
   let editingDocId = null;
   let editingDocUrl = null;
   let editingEventoId = null;
+  let editingAnuncioId = null;
 
   const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const mesActual = MESES_ES[new Date().getMonth()];
@@ -371,7 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
       panelView.classList.remove('hidden');
       bottomNav.style.display = 'flex';
       adminEmailEl.textContent = session.user.email;
-      await Promise.all([loadDocs(), loadEventos(), loadConfig()]);
+      await Promise.all([loadDocs(), loadEventos(), loadConfig(), loadAnuncios()]);
     } else {
       loginView.classList.remove('hidden');
       panelView.classList.add('hidden');
@@ -412,6 +459,113 @@ document.addEventListener('DOMContentLoaded', () => {
       toast('🚪 Sesión cerrada');
     }
   };
+
+  // ============================================================
+  // ANUNCIOS
+  // ============================================================
+  const anuncioForm = document.getElementById('anuncioForm');
+  const anuncioBtn = document.getElementById('anuncioBtn');
+
+  async function loadAnuncios() {
+    const { data, error } = await supabase
+      .from('anuncios')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      anunciosList.innerHTML = `<p class="empty">⚠️ Error: ${error.message}</p>`;
+      return;
+    }
+
+    allAnuncios = data || [];
+
+    if (allAnuncios.length === 0) {
+      anunciosList.innerHTML = '<p class="empty">📭 No hay anuncios. Publica el primero arriba.</p>';
+      return;
+    }
+
+    anunciosList.innerHTML = '';
+    allAnuncios.forEach(an => {
+      const row = document.createElement('div');
+      row.className = 'doc-row';
+      const tipoIcon = an.tipo === 'urgente' ? '🚨' : an.tipo === 'exito' ? '✅' : 'ℹ️';
+      row.innerHTML = `
+        <div class="doc-icon">${tipoIcon}</div>
+        <div class="doc-info">
+          <strong></strong>
+          <span></span>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-icon btn-edit" title="Editar">✏️</button>
+          <button class="btn-icon btn-del" title="Eliminar">🗑️</button>
+        </div>`;
+      row.querySelector('strong').textContent = an.titulo;
+      row.querySelector('span').textContent = 
+        (an.activo ? '✅ Activo' : '⏸️ Pausado') + ' · ' + 
+        new Date(an.created_at).toLocaleDateString('es-CL');
+      row.querySelector('.btn-edit').addEventListener('click', () => editAnuncio(an));
+      row.querySelector('.btn-del').addEventListener('click', () => deleteAnuncio(an.id, row));
+      anunciosList.appendChild(row);
+    });
+  }
+
+  anuncioForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    anuncioBtn.disabled = true;
+    anuncioBtn.textContent = '⏳ Procesando...';
+
+    const payload = {
+      titulo: document.getElementById('anuncioTitulo').value.trim(),
+      mensaje: document.getElementById('anuncioMensaje').value.trim(),
+      tipo: document.getElementById('anuncioTipo').value,
+      activo: document.getElementById('anuncioActivo').value === 'true'
+    };
+
+    let error;
+    if (editingAnuncioId) {
+      const res = await supabase.from('anuncios').update(payload).eq('id', editingAnuncioId);
+      error = res.error;
+    } else {
+      const res = await supabase.from('anuncios').insert(payload);
+      error = res.error;
+    }
+
+    anuncioBtn.disabled = false;
+    anuncioBtn.textContent = '➕ Publicar anuncio';
+
+    if (error) {
+      toast('❌ Error: ' + error.message, 'error');
+    } else {
+      toast(editingAnuncioId ? '✅ Anuncio actualizado' : '✅ Anuncio publicado');
+      anuncioForm.reset();
+      editingAnuncioId = null;
+      loadAnuncios();
+    }
+  });
+
+  function editAnuncio(an) {
+    editingAnuncioId = an.id;
+    document.getElementById('anuncioTitulo').value = an.titulo;
+    document.getElementById('anuncioMensaje').value = an.mensaje;
+    document.getElementById('anuncioTipo').value = an.tipo;
+    document.getElementById('anuncioActivo').value = an.activo ? 'true' : 'false';
+    anuncioBtn.textContent = '💾 Guardar cambios';
+    scrollToSection('anuncioForm');
+    document.getElementById('anuncioTitulo').focus();
+  }
+
+  async function deleteAnuncio(id, rowEl) {
+    if (!confirm('¿Eliminar este anuncio?')) return;
+    rowEl.style.opacity = '0.5';
+    const { error } = await supabase.from('anuncios').delete().eq('id', id);
+    if (error) {
+      toast('❌ ' + error.message, 'error');
+      rowEl.style.opacity = '1';
+    } else {
+      toast('🗑️ Anuncio eliminado');
+      loadAnuncios();
+    }
+  }
 
   // ============================================================
   // DOCUMENTOS
@@ -469,6 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="doc-actions">
           <button class="btn-icon btn-view" title="Ver">👁️</button>
           <button class="btn-icon btn-copy" title="Copiar enlace">📋</button>
+          <button class="btn-icon btn-share" title="Compartir WhatsApp">💬</button>
           <button class="btn-icon btn-edit" title="Editar">✏️</button>
           <button class="btn-icon btn-del" title="Eliminar">🗑️</button>
         </div>`;
@@ -478,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
         new Date(doc.created_at).toLocaleDateString('es-CL');
       row.querySelector('.btn-view').addEventListener('click', () => window.open(doc.url, '_blank'));
       row.querySelector('.btn-copy').addEventListener('click', () => copyUrl(doc.url));
+      row.querySelector('.btn-share').addEventListener('click', () => compartirWhatsApp(doc.nombre, doc.url));
       row.querySelector('.btn-edit').addEventListener('click', () => openEditModal(doc));
       row.querySelector('.btn-del').addEventListener('click', () => deleteDoc(doc.id, row));
       docList.appendChild(row);
@@ -491,6 +647,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       toast('❌ Error al copiar', 'error');
     }
+  }
+
+  function compartirWhatsApp(titulo, url) {
+    const texto = encodeURIComponent('📄 ' + titulo + ' - Altos del Raco: ' + url);
+    window.open('https://wa.me/?text=' + texto, '_blank');
   }
 
   function openEditModal(doc) {
@@ -664,12 +825,17 @@ document.addEventListener('DOMContentLoaded', () => {
           <span></span>
         </div>
         <div class="doc-actions">
+          <button class="btn-icon btn-share" title="Compartir WhatsApp">💬</button>
           <button class="btn-icon btn-edit" title="Editar">✏️</button>
           <button class="btn-icon btn-del" title="Eliminar">🗑️</button>
         </div>`;
       row.querySelector('strong').textContent = ev.titulo;
       row.querySelector('span').textContent =
         (ev.texto || ev.start_date) + (ev.lugar ? ' · 📍 ' + ev.lugar : '');
+      row.querySelector('.btn-share').addEventListener('click', () => {
+        const texto = encodeURIComponent('📅 ' + ev.titulo + ' - Altos del Raco: ' + (ev.texto || ev.start_date));
+        window.open('https://wa.me/?text=' + texto, '_blank');
+      });
       row.querySelector('.btn-edit').addEventListener('click', () => editEvento(ev));
       row.querySelector('.btn-del').addEventListener('click', () => deleteEvento(ev.id, row));
       eventosList.appendChild(row);
