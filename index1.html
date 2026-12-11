@@ -376,12 +376,13 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   }
 
   // ============================================================
-  // CARGA DINÁMICA DE ARCHIVOS
+  // CARGA DINÁMICA DE ARCHIVOS CON ICONO
   // ============================================================
   function crearCard(doc, etiquetaMes){
     var card=document.createElement('a');
     card.href=doc.url; card.target='_blank'; card.rel='noopener'; card.className='card';
-    card.innerHTML='<h3>📄 '+doc.nombre+'</h3><p>'+(doc.descripcion||'Documento PDF')+'</p><div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span></div>';
+    var icono = doc.icono || '📄';
+    card.innerHTML='<h3>'+icono+' '+doc.nombre+'</h3><p>'+(doc.descripcion||'Documento PDF')+'</p><div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span></div>';
     return card;
   }
 
@@ -463,8 +464,22 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
   document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
-  var transferenciaCard = document.getElementById('transferenciaCard');
-  if (transferenciaCard) transferenciaCard.addEventListener('click',function(){openModal(document.getElementById('transferModal'),this);});
+  // Botón transferencia (con retry)
+  function bindTransferencia() {
+    var transferenciaCard = document.getElementById('transferenciaCard');
+    if (transferenciaCard) {
+      transferenciaCard.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('🔔 Click en transferencia');
+        openModal(document.getElementById('transferModal'), this);
+      });
+    } else {
+      console.log('⏳ Reintentando bind de transferencia...');
+      setTimeout(bindTransferencia, 200);
+    }
+  }
+  bindTransferencia();
 
   var openZoomDetails = document.getElementById('openZoomDetails');
   if (openZoomDetails) openZoomDetails.addEventListener('click',function(){openModal(document.getElementById('zoomModal'),this);});
