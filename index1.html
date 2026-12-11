@@ -82,7 +82,7 @@ button.card{cursor:pointer}
 .card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .meta-tag{font-size:.75rem;background:var(--tag-bg);color:var(--tag-text);padding:3px 8px;border-radius:6px;font-weight:600}
 
-/* Botón Compartir uniforme al pie de cada card */
+/* Botón Compartir con avión de papel */
 .card-footer{margin-top:auto;padding-top:14px}
 .btn-whatsapp{
   display:flex;align-items:center;justify-content:center;gap:8px;
@@ -91,7 +91,9 @@ button.card{cursor:pointer}
   padding:10px 14px;font-size:.85rem;font-weight:600;
   cursor:pointer;transition:all .25s;font-family:inherit;
 }
+.btn-whatsapp svg{width:18px;height:18px;flex-shrink:0}
 .btn-whatsapp:hover{background:#25d366;color:#fff;border-color:#25d366;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,.35)}
+.btn-whatsapp:hover svg path{stroke:#fff}
 .dark-mode .btn-whatsapp{color:#4ade80}
 
 /* Anuncios */
@@ -431,7 +433,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   }
 
   // ============================================================
-  // ARCHIVOS CON BOTÓN COMPARTIR UNIFORME
+  // ARCHIVOS CON BOTÓN COMPARTIR (AVIÓN DE PAPEL)
   // ============================================================
   function crearCard(doc, etiquetaMes){
     var card=document.createElement('div');
@@ -449,7 +451,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       '<h3>'+icono+' '+doc.nombre+'</h3>' +
       '<p>'+(doc.descripcion||'Documento PDF')+'</p>' +
       '<div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span></div>' +
-      '<div class="card-footer"><button class="btn-whatsapp" data-titulo="'+doc.nombre+'" data-url="'+doc.url+'">💬 Compartir por WhatsApp</button></div>';
+      '<div class="card-footer"><button class="btn-whatsapp" data-titulo="'+doc.nombre+'" data-url="'+doc.url+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>Compartir</button></div>';
     return card;
   }
 
