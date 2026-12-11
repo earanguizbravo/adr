@@ -21,6 +21,7 @@
   --event-chip-bg:rgba(255,255,255,.9);--event-chip-text:#0f172a;--event-chip-date:#475569;
   --notification-dot:#f43f5e;
   --transition:.3s ease;--border-radius:20px;
+  --anuncio-info:#0369a1;--anuncio-urgente:#dc2626;--anuncio-exito:#16a34a;
 }
 .dark-mode{
   --bg-primary:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%);
@@ -45,6 +46,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.9)}}
 @keyframes slideLeftRight{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 
 .header{background:var(--header-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);box-shadow:var(--shadow);margin-bottom:clamp(20px,4vw,40px);display:flex;align-items:center;gap:clamp(10px,2vw,20px);animation:fadeInDown .6s ease;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6)}
 .header img{height:clamp(40px,8vw,60px);width:auto;border-radius:15px;transition:transform .3s ease}
@@ -53,8 +55,6 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .header-greeting{font-size:clamp(.85rem,2.5vw,1rem);color:var(--accent);font-weight:600;margin-bottom:4px}
 .header-text h1{font-size:clamp(1.3rem,4vw,2rem);font-weight:700;line-height:1.3}
 .header-text p{margin:5px 0 10px;color:var(--text-secondary);font-size:clamp(.9rem,2.5vw,1.1rem)}
-.tags{display:flex;gap:8px;flex-wrap:wrap}
-.tag{background:var(--tag-bg);color:var(--tag-text);padding:5px 14px;border-radius:20px;font-size:clamp(.75rem,2vw,.9rem);font-weight:600;border:1px solid var(--border-color)}
 
 .theme-toggle,.a11y-controls{position:fixed;top:20px;z-index:1000;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid rgba(14,165,233,.2);box-shadow:0 4px 15px rgba(14,165,233,.15);color:var(--accent)}
 .dark-mode .theme-toggle,.dark-mode .a11y-controls{background:rgba(30,41,59,.85);border-color:rgba(56,189,248,.2);box-shadow:0 4px 15px rgba(0,0,0,.3)}
@@ -73,14 +73,55 @@ button.card{cursor:pointer}
 .card:hover::before{transform:scaleX(1)}
 .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--shadow-hover);border-color:rgba(14,165,233,.3)}
 .card.recurrent{background:var(--recurrent-bg);border-left:4px solid var(--accent)}
-.card h3{margin:0 0 clamp(8px,2vw,12px);font-size:clamp(1rem,3vw,1.2rem);color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:700}
+.card h3{margin:0 0 clamp(8px,2vw,12px);font-size:clamp(1rem,3vw,1.2rem);color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:700;flex-wrap:wrap}
 .card p{font-size:clamp(.85rem,2.5vw,.95rem);color:var(--text-link);line-height:1.5;font-weight:500}
 .card-link{color:inherit;text-decoration:none;display:block}
 .zoom-details-trigger{background:none;border:none;font:inherit;font-size:clamp(.75rem,2vw,.85rem);color:var(--text-link);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block;font-weight:600;padding:2px 0}
 .zoom-details-trigger:hover{color:var(--accent-hover)}
 .next-meeting{margin-top:10px;font-size:clamp(.8rem,2.5vw,.9rem);color:var(--text-link);font-weight:700;padding:8px 12px;background:rgba(14,165,233,.1);border-radius:10px;display:block;width:fit-content}
-.card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .meta-tag{font-size:.75rem;background:var(--tag-bg);color:var(--tag-text);padding:3px 8px;border-radius:6px;font-weight:600}
+
+/* ✅ Badge NUEVO */
+.badge-nuevo{
+  display:inline-flex;align-items:center;gap:4px;
+  background:linear-gradient(135deg,#10b981,#059669);
+  color:#fff;padding:3px 10px;border-radius:12px;
+  font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  animation:badgePulse 2s ease-in-out infinite;
+  box-shadow:0 2px 8px rgba(16,185,129,.4);
+}
+
+/* ✅ Botón WhatsApp */
+.btn-whatsapp{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#25d366,#128c7e);
+  color:#fff;padding:6px 12px;border-radius:10px;
+  font-size:.75rem;font-weight:600;text-decoration:none;
+  transition:all .25s;border:none;cursor:pointer;
+  box-shadow:0 2px 8px rgba(37,211,102,.3);
+}
+.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,.5)}
+
+/* ✅ Anuncios */
+.anuncios-container{display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(20px,4vw,40px)}
+.anuncio-card{
+  background:var(--card-bg);border-radius:var(--border-radius);
+  padding:clamp(16px,3vw,24px);border-left:5px solid var(--anuncio-info);
+  box-shadow:var(--shadow);animation:fadeInUp .5s ease;
+  border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);
+  position:relative;overflow:hidden;
+}
+.anuncio-card.urgente{border-left-color:var(--anuncio-urgente)}
+.anuncio-card.exito{border-left-color:var(--anuncio-exito)}
+.anuncio-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.anuncio-titulo{font-size:clamp(1rem,3vw,1.15rem);font-weight:700;color:var(--text-primary);flex:1}
+.anuncio-tipo{font-size:.75rem;padding:4px 10px;border-radius:12px;font-weight:600;color:#fff}
+.anuncio-tipo.info{background:var(--anuncio-info)}
+.anuncio-tipo.urgente{background:var(--anuncio-urgente);animation:badgePulse 1.5s infinite}
+.anuncio-tipo.exito{background:var(--anuncio-exito)}
+.anuncio-mensaje{font-size:clamp(.9rem,2.5vw,1rem);color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
+.anuncio-fecha{font-size:.75rem;color:var(--text-secondary);opacity:.7}
 
 .events-compact{display:flex;gap:12px;overflow-x:auto;padding:10px 5px 15px;margin-bottom:30px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .event-chip{flex:0 0 auto;background:var(--event-chip-bg);padding:12px 16px;border-radius:15px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px rgba(14,165,233,.08);scroll-snap-align:start;min-width:220px;max-width:360px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);transition:all .3s ease}
@@ -119,7 +160,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
 @media (min-width:768px){#backToTop{display:none!important}}
 @media (max-width:768px){
   .header{flex-direction:column;text-align:center;padding:20px 15px}
-  .header-text{width:100%}.tags{justify-content:center}
+  .header-text{width:100%}
   .grid{grid-template-columns:1fr}
   .event-chip{min-width:200px;padding:10px 12px}
   .a11y-controls{top:auto;bottom:20px;right:auto;left:20px}
@@ -153,9 +194,11 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       <div class="header-greeting" id="headerGreeting"></div>
       <h1>Tablero digital Altos del Raco</h1>
       <p>Bienvenidos al tablero digital de Altos del Raco</p>
-      <div class="tags"><span class="tag">📅 Actualizado <span id="updatedDate"></span></span></div>
     </div>
   </div>
+
+  <!-- ✅ ANUNCIOS DE LA SEMANA -->
+  <div id="anunciosContainer" class="anuncios-container"></div>
 
   <h2>📅 Próximos Eventos</h2>
   <div class="events-compact" id="eventsList">
@@ -192,7 +235,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     <div class="skeleton"></div>
   </div>
 
-  <!-- ✅ Botón de transferencia FUERA del grid dinámico (así no pierde el event listener) -->
+  <!-- Botón de transferencia FUERA del grid dinámico -->
   <div class="grid" style="margin-top:-20px">
     <button type="button" class="card" id="transferenciaCard" aria-haspopup="dialog">
       <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
@@ -203,7 +246,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
 
   <footer>
     <div class="footer-content">
-      <div>© Altos del Raco – Tablero digital actualizado.</div>
+      <div>© Altos del Raco – Tablero digital.</div>
       <a href="admin.html" class="footer-admin-link">🔐 Admin</a>
     </div>
   </footer>
@@ -243,11 +286,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   var MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var mesActual = MESES_ES[new Date().getMonth()];
 
-  var CONFIG = {
-    actualizado: '05-12-2026',
-    mes: mesActual
-  };
-
   var SB_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
   var SB_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
   var sb = null;
@@ -281,6 +319,55 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   window._eventos = [];
   var transferData = {};
 
+  // ============================================================
+  // ANUNCIOS
+  // ============================================================
+  var anunciosActivos = [];
+
+  async function cargarAnuncios(){
+    if(!sb){
+      console.log('⚠️ Supabase no disponible para anuncios');
+      return;
+    }
+    console.log('🔄 Cargando anuncios...');
+    var res = await sb.from('anuncios').select('*').eq('activo', true).order('created_at',{ascending:false});
+    if(res.error){
+      console.error('❌ Error anuncios:', res.error);
+      return;
+    }
+    anunciosActivos = res.data || [];
+    console.log('📢 Anuncios cargados:', anunciosActivos.length);
+    renderAnuncios();
+  }
+
+  function renderAnuncios(){
+    var container = document.getElementById('anunciosContainer');
+    if(!container) return;
+
+    if(anunciosActivos.length === 0){
+      container.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML = '';
+    anunciosActivos.forEach(function(an){
+      var tipoIcon = an.tipo === 'urgente' ? '🚨' : an.tipo === 'exito' ? '✅' : 'ℹ️';
+      var card = document.createElement('div');
+      card.className = 'anuncio-card ' + (an.tipo || 'info');
+      card.innerHTML = 
+        '<div class="anuncio-header">' +
+          '<span class="anuncio-titulo">' + tipoIcon + ' ' + an.titulo + '</span>' +
+          '<span class="anuncio-tipo ' + (an.tipo || 'info') + '">' + (an.tipo === 'urgente' ? 'Urgente' : an.tipo === 'exito' ? 'Éxito' : 'Info') + '</span>' +
+        '</div>' +
+        '<div class="anuncio-mensaje">' + an.mensaje + '</div>' +
+        '<div class="anuncio-fecha">Publicado el ' + new Date(an.created_at).toLocaleDateString('es-CL', {day:'numeric',month:'long',year:'numeric'}) + '</div>';
+      container.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // EVENTOS
+  // ============================================================
   async function cargarEventos(){
     if(!sb){
       console.log('⚠️ Supabase no disponible');
@@ -352,11 +439,30 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     renderEventos();
   }
 
+  // ============================================================
+  // ARCHIVOS CON BADGE NUEVO Y WHATSAPP
+  // ============================================================
+  function esNuevo(fecha) {
+    var dias = Math.round((new Date() - new Date(fecha)) / DAY_MS);
+    return dias <= 7;
+  }
+
   function crearCard(doc, etiquetaMes){
-    var card=document.createElement('a');
-    card.href=doc.url; card.target='_blank'; card.rel='noopener'; card.className='card';
+    var card=document.createElement('div');
+    card.className='card';
+    card.style.cursor='pointer';
+    card.addEventListener('click', function(e){
+      // Si no clickeó el botón de WhatsApp, abrir el PDF
+      if(!e.target.closest('.btn-whatsapp')){
+        window.open(doc.url, '_blank');
+      }
+    });
+    
     var icono = doc.icono || '📄';
-    card.innerHTML='<h3>'+icono+' '+doc.nombre+'</h3><p>'+(doc.descripcion||'Documento PDF')+'</p><div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span></div>';
+    var badgeNuevo = esNuevo(doc.created_at) ? '<span class="badge-nuevo">✨ NUEVO</span>' : '';
+    var btnWhatsApp = '<button class="btn-whatsapp" data-titulo="'+doc.nombre+'" data-url="'+doc.url+'">💬 Compartir</button>';
+    
+    card.innerHTML='<h3>'+icono+' '+doc.nombre+' '+badgeNuevo+'</h3><p>'+(doc.descripcion||'Documento PDF')+'</p><div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span>'+btnWhatsApp+'</div>';
     return card;
   }
 
@@ -389,8 +495,26 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     gridG.innerHTML='';
     if(generales.length===0) gridG.innerHTML='<p class="empty-state">📭 Aún no hay archivos generales.</p>';
     else generales.forEach(function(d){gridG.appendChild(crearCard(d,'📌 Permanente'));});
+    
+    // Bind de botones WhatsApp después de renderizar
+    bindWhatsAppButtons();
   }
 
+  function bindWhatsAppButtons(){
+    document.querySelectorAll('.btn-whatsapp').forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var titulo = this.getAttribute('data-titulo');
+        var url = this.getAttribute('data-url');
+        var texto = encodeURIComponent('📄 ' + titulo + ' - Altos del Raco: ' + url);
+        window.open('https://wa.me/?text=' + texto, '_blank');
+      });
+    });
+  }
+
+  // ============================================================
+  // TRANSFERENCIA
+  // ============================================================
   async function cargarTransferencia(){
     if(!sb){
       console.log('⚠️ Supabase no disponible');
@@ -480,11 +604,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
   document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
-  // ✅ Botón de transferencia con bind permanente (está fuera del grid dinámico)
   function bindTransferencia() {
     var transferenciaCard = document.getElementById('transferenciaCard');
     if (transferenciaCard) {
-      // Limpiar listeners previos clonando el nodo
       var nuevo = transferenciaCard.cloneNode(true);
       transferenciaCard.parentNode.replaceChild(nuevo, transferenciaCard);
       nuevo.addEventListener('click', function(e) {
@@ -507,27 +629,25 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   function setupCopy(btnId,text,okMsg){
     var btn=document.getElementById(btnId); if(!btn) return;
     var original=btn.innerHTML;
-    // Limpiar listeners previos
     var nuevo = btn.cloneNode(true);
     btn.parentNode.replaceChild(nuevo, btn);
     nuevo.addEventListener('click',async function(){try{await navigator.clipboard.writeText(text);nuevo.innerHTML='✅ ¡Copiado!';showToast(okMsg);setTimeout(function(){nuevo.innerHTML=original;},2000);}catch(e){nuevo.innerHTML='⚠️ Error';showToast('⚠️ Error al copiar');setTimeout(function(){nuevo.innerHTML=original;},2500);}});
   }
   setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
 
-  document.getElementById('updatedDate').textContent=CONFIG.actualizado;
   document.getElementById('monthName').textContent=mesActual;
 
-  cargarEventos().then(function(){
+  // Carga inicial
+  Promise.all([cargarEventos(), cargarAnuncios(), cargarTransferencia()]).then(function(){
     refreshAll();
+    renderTransferencia();
     cargarArchivos();
-    cargarTransferencia().then(function(){
-      renderTransferencia();
-    });
   });
 
   setInterval(function(){
     refreshAll();
     cargarArchivos();
+    cargarAnuncios();
   }, 60000);
 })();
 </script>
