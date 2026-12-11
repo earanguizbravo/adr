@@ -46,7 +46,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.9)}}
 @keyframes slideLeftRight{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
-@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 
 .header{background:var(--header-bg);border-radius:var(--border-radius);padding:clamp(15px,3vw,25px);box-shadow:var(--shadow);margin-bottom:clamp(20px,4vw,40px);display:flex;align-items:center;gap:clamp(10px,2vw,20px);animation:fadeInDown .6s ease;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6)}
 .header img{height:clamp(40px,8vw,60px);width:auto;border-radius:15px;transition:transform .3s ease}
@@ -67,14 +67,14 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 
 h2{color:var(--accent);margin:clamp(25px,5vw,40px) 0 clamp(15px,3vw,25px);font-size:clamp(1.4rem,4vw,1.8rem);font-weight:700;animation:fadeInUp .6s ease;display:flex;align-items:center;gap:10px;padding:0 5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(200px,40vw,280px),1fr));gap:clamp(15px,3vw,25px);margin-bottom:clamp(20px,4vw,40px)}
-.card{background:var(--card-bg);padding:clamp(15px,3vw,25px);border-radius:var(--border-radius);box-shadow:var(--shadow);transition:all .3s ease;text-decoration:none;color:var(--text-primary);display:block;position:relative;animation:fadeInUp .6s ease;border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);overflow:hidden;font:inherit;text-align:left;width:100%}
+.card{background:var(--card-bg);padding:clamp(15px,3vw,25px);border-radius:var(--border-radius);box-shadow:var(--shadow);transition:all .3s ease;text-decoration:none;color:var(--text-primary);display:flex;flex-direction:column;position:relative;animation:fadeInUp .6s ease;border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);overflow:hidden;font:inherit;text-align:left;width:100%}
 button.card{cursor:pointer}
 .card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-hover));transform:scaleX(0);transition:transform .3s ease}
 .card:hover::before{transform:scaleX(1)}
 .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--shadow-hover);border-color:rgba(14,165,233,.3)}
 .card.recurrent{background:var(--recurrent-bg);border-left:4px solid var(--accent)}
 .card h3{margin:0 0 clamp(8px,2vw,12px);font-size:clamp(1rem,3vw,1.2rem);color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:700;flex-wrap:wrap}
-.card p{font-size:clamp(.85rem,2.5vw,.95rem);color:var(--text-link);line-height:1.5;font-weight:500}
+.card p{font-size:clamp(.85rem,2.5vw,.95rem);color:var(--text-link);line-height:1.5;font-weight:500;flex:1}
 .card-link{color:inherit;text-decoration:none;display:block}
 .zoom-details-trigger{background:none;border:none;font:inherit;font-size:clamp(.75rem,2vw,.85rem);color:var(--text-link);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block;font-weight:600;padding:2px 0}
 .zoom-details-trigger:hover{color:var(--accent-hover)}
@@ -82,28 +82,19 @@ button.card{cursor:pointer}
 .card-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .meta-tag{font-size:.75rem;background:var(--tag-bg);color:var(--tag-text);padding:3px 8px;border-radius:6px;font-weight:600}
 
-/* ✅ Badge NUEVO */
-.badge-nuevo{
-  display:inline-flex;align-items:center;gap:4px;
-  background:linear-gradient(135deg,#10b981,#059669);
-  color:#fff;padding:3px 10px;border-radius:12px;
-  font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
-  animation:badgePulse 2s ease-in-out infinite;
-  box-shadow:0 2px 8px rgba(16,185,129,.4);
-}
-
-/* ✅ Botón WhatsApp */
+/* Botón Compartir uniforme al pie de cada card */
+.card-footer{margin-top:auto;padding-top:14px}
 .btn-whatsapp{
-  display:inline-flex;align-items:center;gap:6px;
-  background:linear-gradient(135deg,#25d366,#128c7e);
-  color:#fff;padding:6px 12px;border-radius:10px;
-  font-size:.75rem;font-weight:600;text-decoration:none;
-  transition:all .25s;border:none;cursor:pointer;
-  box-shadow:0 2px 8px rgba(37,211,102,.3);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;background:rgba(37,211,102,.1);color:#128c7e;
+  border:1px solid rgba(37,211,102,.25);border-radius:12px;
+  padding:10px 14px;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .25s;font-family:inherit;
 }
-.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,.5)}
+.btn-whatsapp:hover{background:#25d366;color:#fff;border-color:#25d366;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,.35)}
+.dark-mode .btn-whatsapp{color:#4ade80}
 
-/* ✅ Anuncios */
+/* Anuncios */
 .anuncios-container{display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(20px,4vw,40px)}
 .anuncio-card{
   background:var(--card-bg);border-radius:var(--border-radius);
@@ -118,7 +109,7 @@ button.card{cursor:pointer}
 .anuncio-titulo{font-size:clamp(1rem,3vw,1.15rem);font-weight:700;color:var(--text-primary);flex:1}
 .anuncio-tipo{font-size:.75rem;padding:4px 10px;border-radius:12px;font-weight:600;color:#fff}
 .anuncio-tipo.info{background:var(--anuncio-info)}
-.anuncio-tipo.urgente{background:var(--anuncio-urgente);animation:badgePulse 1.5s infinite}
+.anuncio-tipo.urgente{background:var(--anuncio-urgente);animation:pulse 1.5s infinite}
 .anuncio-tipo.exito{background:var(--anuncio-exito)}
 .anuncio-mensaje{font-size:clamp(.9rem,2.5vw,1rem);color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
 .anuncio-fecha{font-size:.75rem;color:var(--text-secondary);opacity:.7}
@@ -197,7 +188,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     </div>
   </div>
 
-  <!-- ✅ ANUNCIOS DE LA SEMANA -->
+  <!-- ANUNCIOS DE LA SEMANA -->
   <div id="anunciosContainer" class="anuncios-container"></div>
 
   <h2>📅 Próximos Eventos</h2>
@@ -318,12 +309,11 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
 
   window._eventos = [];
   var transferData = {};
+  var anunciosActivos = [];
 
   // ============================================================
   // ANUNCIOS
   // ============================================================
-  var anunciosActivos = [];
-
   async function cargarAnuncios(){
     if(!sb){
       console.log('⚠️ Supabase no disponible para anuncios');
@@ -352,12 +342,13 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     container.innerHTML = '';
     anunciosActivos.forEach(function(an){
       var tipoIcon = an.tipo === 'urgente' ? '🚨' : an.tipo === 'exito' ? '✅' : 'ℹ️';
+      var tipoLabel = an.tipo === 'urgente' ? 'Urgente' : an.tipo === 'exito' ? 'Éxito' : 'Info';
       var card = document.createElement('div');
       card.className = 'anuncio-card ' + (an.tipo || 'info');
       card.innerHTML = 
         '<div class="anuncio-header">' +
           '<span class="anuncio-titulo">' + tipoIcon + ' ' + an.titulo + '</span>' +
-          '<span class="anuncio-tipo ' + (an.tipo || 'info') + '">' + (an.tipo === 'urgente' ? 'Urgente' : an.tipo === 'exito' ? 'Éxito' : 'Info') + '</span>' +
+          '<span class="anuncio-tipo ' + (an.tipo || 'info') + '">' + tipoLabel + '</span>' +
         '</div>' +
         '<div class="anuncio-mensaje">' + an.mensaje + '</div>' +
         '<div class="anuncio-fecha">Publicado el ' + new Date(an.created_at).toLocaleDateString('es-CL', {day:'numeric',month:'long',year:'numeric'}) + '</div>';
@@ -440,29 +431,25 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   }
 
   // ============================================================
-  // ARCHIVOS CON BADGE NUEVO Y WHATSAPP
+  // ARCHIVOS CON BOTÓN COMPARTIR UNIFORME
   // ============================================================
-  function esNuevo(fecha) {
-    var dias = Math.round((new Date() - new Date(fecha)) / DAY_MS);
-    return dias <= 7;
-  }
-
   function crearCard(doc, etiquetaMes){
     var card=document.createElement('div');
     card.className='card';
     card.style.cursor='pointer';
     card.addEventListener('click', function(e){
-      // Si no clickeó el botón de WhatsApp, abrir el PDF
       if(!e.target.closest('.btn-whatsapp')){
         window.open(doc.url, '_blank');
       }
     });
     
     var icono = doc.icono || '📄';
-    var badgeNuevo = esNuevo(doc.created_at) ? '<span class="badge-nuevo">✨ NUEVO</span>' : '';
-    var btnWhatsApp = '<button class="btn-whatsapp" data-titulo="'+doc.nombre+'" data-url="'+doc.url+'">💬 Compartir</button>';
     
-    card.innerHTML='<h3>'+icono+' '+doc.nombre+' '+badgeNuevo+'</h3><p>'+(doc.descripcion||'Documento PDF')+'</p><div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span>'+btnWhatsApp+'</div>';
+    card.innerHTML =
+      '<h3>'+icono+' '+doc.nombre+'</h3>' +
+      '<p>'+(doc.descripcion||'Documento PDF')+'</p>' +
+      '<div class="card-meta"><span class="meta-tag">📄 PDF</span><span class="meta-tag">'+etiquetaMes+'</span></div>' +
+      '<div class="card-footer"><button class="btn-whatsapp" data-titulo="'+doc.nombre+'" data-url="'+doc.url+'">💬 Compartir por WhatsApp</button></div>';
     return card;
   }
 
@@ -496,7 +483,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     if(generales.length===0) gridG.innerHTML='<p class="empty-state">📭 Aún no hay archivos generales.</p>';
     else generales.forEach(function(d){gridG.appendChild(crearCard(d,'📌 Permanente'));});
     
-    // Bind de botones WhatsApp después de renderizar
     bindWhatsAppButtons();
   }
 
@@ -569,6 +555,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     return text;
   }
 
+  // ============================================================
+  // TEMA
+  // ============================================================
   var body=document.getElementById('body');
   var themeToggle=document.getElementById('themeToggle');
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
@@ -578,6 +567,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   mq.addEventListener && mq.addEventListener('change',function(e){if(!load('theme'))paintTheme(e.matches);});
   themeToggle.addEventListener('click',function(){var dark=!body.classList.contains('dark-mode');paintTheme(dark);store('theme',dark?'dark':'light');});
 
+  // ============================================================
+  // TAMAÑO DE LETRA
+  // ============================================================
   var FONT_STEPS=[0.875,1,1.125,1.25,1.5];
   var fontIndex=1;
   var savedFont=parseInt(load('fontIndex'),10);
@@ -594,10 +586,16 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.getElementById('fontReset').addEventListener('click',function(){applyFontSize(1);});
   applyFontSize(fontIndex);
 
+  // ============================================================
+  // VOLVER ARRIBA
+  // ============================================================
   var backToTop=document.getElementById('backToTop');
   window.addEventListener('scroll',function(){backToTop.classList.toggle('show',window.scrollY>300);});
   backToTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 
+  // ============================================================
+  // MODALES
+  // ============================================================
   var lastFocus=null, openModalEl=null;
   function openModal(modal,trigger){lastFocus=trigger;openModalEl=modal;modal.style.display='flex';document.body.style.overflow='hidden';modal.querySelector('[data-close]').focus();}
   function closeModal(){if(!openModalEl)return;openModalEl.style.display='none';openModalEl=null;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
@@ -635,9 +633,11 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   }
   setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
 
+  // ============================================================
+  // INICIO
+  // ============================================================
   document.getElementById('monthName').textContent=mesActual;
 
-  // Carga inicial
   Promise.all([cargarEventos(), cargarAnuncios(), cargarTransferencia()]).then(function(){
     refreshAll();
     renderTransferencia();
