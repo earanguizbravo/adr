@@ -98,9 +98,6 @@ button.card{cursor:pointer}
 footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-size:clamp(.75rem,2vw,.9rem);color:var(--footer-text);background:rgba(255,255,255,.55);backdrop-filter:blur(10px);border-radius:var(--border-radius);border:1px solid rgba(255,255,255,.4);box-shadow:0 4px 20px rgba(14,165,233,.1)}
 .dark-mode footer{background:rgba(15,23,42,.6);border-color:rgba(56,189,248,.15)}
 .footer-content{display:flex;flex-direction:column;align-items:center;gap:15px}
-.footer-tools-link{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--accent);color:#fff;text-decoration:none;border-radius:15px;font-weight:600;font-size:.85rem;transition:all .3s ease}
-.dark-mode .footer-tools-link{color:#0f172a}
-.footer-tools-link:hover{background:var(--accent-hover);transform:translateY(-2px)}
 .footer-admin-link{color:var(--footer-text);opacity:.4;text-decoration:none;font-size:.75rem;transition:opacity .2s}
 .footer-admin-link:hover{opacity:.8}
 
@@ -193,6 +190,10 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     <div class="skeleton"></div>
     <div class="skeleton"></div>
     <div class="skeleton"></div>
+  </div>
+
+  <!-- ✅ Botón de transferencia FUERA del grid dinámico (así no pierde el event listener) -->
+  <div class="grid" style="margin-top:-20px">
     <button type="button" class="card" id="transferenciaCard" aria-haspopup="dialog">
       <h3 title="Datos bancarios para donaciones o ofrendas">💳 Datos de transferencia</h3>
       <p>Cuenta bancaria · Copiar fácilmente</p>
@@ -203,7 +204,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   <footer>
     <div class="footer-content">
       <div>© Altos del Raco – Tablero digital actualizado.</div>
-      <a href="herramientas.html" class="footer-tools-link"><span aria-hidden="true">🔧</span> Herramientas Congregación</a>
       <a href="admin.html" class="footer-admin-link">🔐 Admin</a>
     </div>
   </footer>
@@ -396,7 +396,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       console.log('⚠️ Supabase no disponible');
       return;
     }
+    console.log('🔄 Cargando datos de transferencia...');
     var res = await sb.from('configuracion').select('*');
+    console.log('📡 Respuesta Supabase:', res);
     if(res.error){
       console.error('❌ Error configuración:', res.error);
       return;
@@ -406,18 +408,22 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
         transferData[item.clave] = item.valor;
       });
       console.log('💳 Configuración cargada:', transferData);
+    } else {
+      console.log('⚠️ No hay datos en la tabla configuracion');
     }
   }
 
   function renderTransferencia(){
     var container = document.getElementById('transferData');
-    if(!container) return;
-
-    if(Object.keys(transferData).length === 0){
-      container.innerHTML = '<p style="color:var(--text-secondary);">No hay datos configurados.</p>';
+    if(!container) {
+      console.error('❌ No se encontró el elemento transferData');
       return;
     }
-
+    console.log('🎨 Renderizando transferencia con datos:', transferData);
+    if(Object.keys(transferData).length === 0){
+      container.innerHTML = '<p style="color:var(--text-secondary);">No hay datos configurados. Contacta al administrador.</p>';
+      return;
+    }
     container.innerHTML = 
       '<p><strong>Banco:</strong> ' + (transferData.banco || '-') + '</p>' +
       '<p><strong>Tipo de cuenta:</strong> ' + (transferData.tipo_cuenta || '-') + '</p>' +
@@ -425,15 +431,18 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       '<p><strong>RUT:</strong> ' + (transferData.rut || '-') + '</p>' +
       '<p><strong>Nombre:</strong> ' + (transferData.nombre || '-') + '</p>' +
       '<p><strong>Correo:</strong> ' + (transferData.correo || '-') + '</p>';
+    console.log('✅ Transferencia renderizada');
   }
 
   function getTransferenciaText(){
-    return 'Banco: ' + (transferData.banco || '') + '\n' +
-           'Tipo de cuenta: ' + (transferData.tipo_cuenta || '') + '\n' +
-           'Número de cuenta: ' + (transferData.numero_cuenta || '') + '\n' +
-           'RUT: ' + (transferData.rut || '') + '\n' +
-           'Nombre: ' + (transferData.nombre || '') + '\n' +
-           'Correo: ' + (transferData.correo || '');
+    var text = 'Banco: ' + (transferData.banco || '') + '\n' +
+               'Tipo de cuenta: ' + (transferData.tipo_cuenta || '') + '\n' +
+               'Número de cuenta: ' + (transferData.numero_cuenta || '') + '\n' +
+               'RUT: ' + (transferData.rut || '') + '\n' +
+               'Nombre: ' + (transferData.nombre || '') + '\n' +
+               'Correo: ' + (transferData.correo || '');
+    console.log('📋 Texto de transferencia:', text);
+    return text;
   }
 
   var body=document.getElementById('body');
@@ -471,17 +480,22 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
   document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
+  // ✅ Botón de transferencia con bind permanente (está fuera del grid dinámico)
   function bindTransferencia() {
     var transferenciaCard = document.getElementById('transferenciaCard');
     if (transferenciaCard) {
-      transferenciaCard.addEventListener('click', function(e) {
+      // Limpiar listeners previos clonando el nodo
+      var nuevo = transferenciaCard.cloneNode(true);
+      transferenciaCard.parentNode.replaceChild(nuevo, transferenciaCard);
+      nuevo.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
         console.log('🔔 Click en transferencia');
+        renderTransferencia();
         openModal(document.getElementById('transferModal'), this);
+        setupCopy('copyData', getTransferenciaText(), '✅ Datos de transferencia copiados');
       });
     } else {
-      console.log('⏳ Reintentando bind de transferencia...');
       setTimeout(bindTransferencia, 200);
     }
   }
@@ -493,7 +507,10 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   function setupCopy(btnId,text,okMsg){
     var btn=document.getElementById(btnId); if(!btn) return;
     var original=btn.innerHTML;
-    btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(text);btn.innerHTML='✅ ¡Copiado!';showToast(okMsg);setTimeout(function(){btn.innerHTML=original;},2000);}catch(e){btn.innerHTML='⚠️ Error';showToast('⚠️ Error al copiar');setTimeout(function(){btn.innerHTML=original;},2500);}});
+    // Limpiar listeners previos
+    var nuevo = btn.cloneNode(true);
+    btn.parentNode.replaceChild(nuevo, btn);
+    nuevo.addEventListener('click',async function(){try{await navigator.clipboard.writeText(text);nuevo.innerHTML='✅ ¡Copiado!';showToast(okMsg);setTimeout(function(){nuevo.innerHTML=original;},2000);}catch(e){nuevo.innerHTML='⚠️ Error';showToast('⚠️ Error al copiar');setTimeout(function(){nuevo.innerHTML=original;},2500);}});
   }
   setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
 
@@ -505,7 +522,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     cargarArchivos();
     cargarTransferencia().then(function(){
       renderTransferencia();
-      setupCopy('copyData', getTransferenciaText(), '✅ Datos de transferencia copiados');
     });
   });
 
