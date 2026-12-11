@@ -251,6 +251,42 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
       <p class="empty">Cargando eventos...</p>
     </div>
   </div>
+
+  <!-- DATOS DE TRANSFERENCIA -->
+  <div class="card">
+    <h2>💳 Datos de Transferencia</h2>
+    <form id="transferenciaForm">
+      <div class="form-grid">
+        <div class="field">
+          <label>Banco *</label>
+          <input type="text" id="confBanco" required>
+        </div>
+        <div class="field">
+          <label>Tipo de cuenta *</label>
+          <input type="text" id="confTipoCuenta" required>
+        </div>
+        <div class="field">
+          <label>Número de cuenta *</label>
+          <input type="text" id="confNumeroCuenta" required>
+        </div>
+        <div class="field">
+          <label>RUT *</label>
+          <input type="text" id="confRut" required>
+        </div>
+        <div class="field">
+          <label>Nombre *</label>
+          <input type="text" id="confNombre" required>
+        </div>
+        <div class="field">
+          <label>Correo *</label>
+          <input type="email" id="confCorreo" required>
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary" id="transferenciaBtn">💾 Guardar cambios</button>
+        </div>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- BOTTOM NAV -->
@@ -263,6 +299,9 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   </button>
   <button class="nav-item" onclick="scrollToSection('eventoForm')">
     <span class="icon">📅</span><span>Eventos</span>
+  </button>
+  <button class="nav-item" onclick="scrollToSection('transferenciaForm')">
+    <span class="icon">💳</span><span>Transfer</span>
   </button>
   <button class="nav-item" onclick="handleLogout()">
     <span class="icon">🚪</span><span>Salir</span>
@@ -309,7 +348,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let editingDocUrl = null;
   let editingEventoId = null;
 
-  // Mes actual automático
   const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const mesActual = MESES_ES[new Date().getMonth()];
   const selectMes = document.getElementById('mes');
@@ -333,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
       panelView.classList.remove('hidden');
       bottomNav.style.display = 'flex';
       adminEmailEl.textContent = session.user.email;
-      await Promise.all([loadDocs(), loadEventos()]);
+      await Promise.all([loadDocs(), loadEventos(), loadConfig()]);
     } else {
       loginView.classList.remove('hidden');
       panelView.classList.add('hidden');
@@ -502,7 +540,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Subida de PDF
   let selectedFile = null;
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
@@ -698,6 +735,73 @@ document.addEventListener('DOMContentLoaded', () => {
       loadEventos();
     }
   }
+
+  // ============================================================
+  // CONFIGURACIÓN (DATOS DE TRANSFERENCIA)
+  // ============================================================
+  const transferenciaForm = document.getElementById('transferenciaForm');
+  const transferenciaBtn = document.getElementById('transferenciaBtn');
+
+  async function loadConfig() {
+    const { data, error } = await supabase
+      .from('configuracion')
+      .select('*');
+
+    if (error) {
+      console.error('❌ Error cargando configuración:', error);
+      return;
+    }
+
+    if (data && data.length > 0) {
+      const config = {};
+      data.forEach(item => {
+        config[item.clave] = item.valor;
+      });
+
+      document.getElementById('confBanco').value = config.banco || '';
+      document.getElementById('confTipoCuenta').value = config.tipo_cuenta || '';
+      document.getElementById('confNumeroCuenta').value = config.numero_cuenta || '';
+      document.getElementById('confRut').value = config.rut || '';
+      document.getElementById('confNombre').value = config.nombre || '';
+      document.getElementById('confCorreo').value = config.correo || '';
+    }
+  }
+
+  transferenciaForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    transferenciaBtn.disabled = true;
+    transferenciaBtn.textContent = '⏳ Guardando...';
+
+    const updates = [
+      { clave: 'banco', valor: document.getElementById('confBanco').value.trim() },
+      { clave: 'tipo_cuenta', valor: document.getElementById('confTipoCuenta').value.trim() },
+      { clave: 'numero_cuenta', valor: document.getElementById('confNumeroCuenta').value.trim() },
+      { clave: 'rut', valor: document.getElementById('confRut').value.trim() },
+      { clave: 'nombre', valor: document.getElementById('confNombre').value.trim() },
+      { clave: 'correo', valor: document.getElementById('confCorreo').value.trim() }
+    ];
+
+    let hasError = false;
+    for (const item of updates) {
+      const { error } = await supabase
+        .from('configuracion')
+        .upsert({ clave: item.clave, valor: item.valor }, { onConflict: 'clave' });
+      
+      if (error) {
+        console.error('Error actualizando', item.clave, error);
+        hasError = true;
+      }
+    }
+
+    transferenciaBtn.disabled = false;
+    transferenciaBtn.textContent = '💾 Guardar cambios';
+
+    if (hasError) {
+      toast('❌ Error al guardar algunos datos', 'error');
+    } else {
+      toast('✅ Datos de transferencia actualizados');
+    }
+  });
 
   window.scrollToSection = (id) => {
     const el = document.getElementById(id);
