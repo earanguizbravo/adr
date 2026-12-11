@@ -216,12 +216,9 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   <div class="modal-content">
     <button class="close-btn" type="button" data-close aria-label="Cerrar ventana de transferencia">&times;</button>
     <h3 id="transferModalTitle" style="margin-top:0;color:var(--accent);">Datos de Transferencia</h3>
-    <p><strong>Banco:</strong> Banco de Chile</p>
-    <p><strong>Tipo de cuenta:</strong> Cuenta Vista</p>
-    <p><strong>Número de cuenta:</strong> 75225240</p>
-    <p><strong>RUT:</strong> 9.372.286-8</p>
-    <p><strong>Nombre:</strong> Jorge Barrera</p>
-    <p><strong>Correo:</strong> cuentas.altosdelraco@gmail.com</p>
+    <div id="transferData">
+      <p style="color:var(--text-secondary);">Cargando...</p>
+    </div>
     <button class="copy-btn" id="copyData" type="button">📋 Copiar datos</button>
   </div>
 </div>
@@ -243,23 +240,14 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   'use strict';
   console.log('🟢 Tablero cargado');
 
-  // ============================================================
-  // MES AUTOMÁTICO
-  // ============================================================
   var MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var mesActual = MESES_ES[new Date().getMonth()];
 
-  // ============================================================
-  // CONFIGURACIÓN
-  // ============================================================
   var CONFIG = {
     actualizado: '05-12-2026',
     mes: mesActual
   };
 
-  // ============================================================
-  // SUPABASE
-  // ============================================================
   var SB_URL = 'https://hnlkrdueupqzkuokigro.supabase.co';
   var SB_KEY = 'sb_publishable_Ag2yy7OE8Jh_acyU5_cNJQ_tlMhIyIN';
   var sb = null;
@@ -270,9 +258,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     console.error('❌ SDK Supabase no cargó');
   }
 
-  // ============================================================
-  // UTILIDADES
-  // ============================================================
   var DAY_MS = 86400000;
   function parseLocal(str) { return new Date(str + 'T00:00:00'); }
   function startOfToday() { var d = new Date(); d.setHours(0,0,0,0); return d; }
@@ -286,9 +271,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   function store(k,v) { try{ localStorage.setItem(k,v); }catch(e){} }
   function load(k) { try{ return localStorage.getItem(k); }catch(e){ return null; } }
 
-  // ============================================================
-  // SALUDO
-  // ============================================================
   function actualizarSaludo() {
     var h = new Date().getHours();
     document.getElementById('headerGreeting').textContent =
@@ -296,10 +278,8 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       h>=12 && h<19 ? 'Buenas tardes, hermanos 🌤️' : 'Buenas noches, hermanos 🌙';
   }
 
-  // ============================================================
-  // EVENTOS (desde Supabase)
-  // ============================================================
   window._eventos = [];
+  var transferData = {};
 
   async function cargarEventos(){
     if(!sb){
@@ -355,9 +335,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     });
   }
 
-  // ============================================================
-  // PRÓXIMA REUNIÓN
-  // ============================================================
   function getNextMeetingText(){
     var now=new Date(); var day=now.getDay(); var mins=now.getHours()*60+now.getMinutes();
     if(day===6 && mins<18*60) return 'Hoy a las 18:00';
@@ -375,9 +352,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     renderEventos();
   }
 
-  // ============================================================
-  // CARGA DINÁMICA DE ARCHIVOS CON ICONO
-  // ============================================================
   function crearCard(doc, etiquetaMes){
     var card=document.createElement('a');
     card.href=doc.url; card.target='_blank'; card.rel='noopener'; card.className='card';
@@ -417,9 +391,51 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     else generales.forEach(function(d){gridG.appendChild(crearCard(d,'📌 Permanente'));});
   }
 
-  // ============================================================
-  // TEMA
-  // ============================================================
+  async function cargarTransferencia(){
+    if(!sb){
+      console.log('⚠️ Supabase no disponible');
+      return;
+    }
+    var res = await sb.from('configuracion').select('*');
+    if(res.error){
+      console.error('❌ Error configuración:', res.error);
+      return;
+    }
+    if(res.data && res.data.length > 0){
+      res.data.forEach(function(item){
+        transferData[item.clave] = item.valor;
+      });
+      console.log('💳 Configuración cargada:', transferData);
+    }
+  }
+
+  function renderTransferencia(){
+    var container = document.getElementById('transferData');
+    if(!container) return;
+
+    if(Object.keys(transferData).length === 0){
+      container.innerHTML = '<p style="color:var(--text-secondary);">No hay datos configurados.</p>';
+      return;
+    }
+
+    container.innerHTML = 
+      '<p><strong>Banco:</strong> ' + (transferData.banco || '-') + '</p>' +
+      '<p><strong>Tipo de cuenta:</strong> ' + (transferData.tipo_cuenta || '-') + '</p>' +
+      '<p><strong>Número de cuenta:</strong> ' + (transferData.numero_cuenta || '-') + '</p>' +
+      '<p><strong>RUT:</strong> ' + (transferData.rut || '-') + '</p>' +
+      '<p><strong>Nombre:</strong> ' + (transferData.nombre || '-') + '</p>' +
+      '<p><strong>Correo:</strong> ' + (transferData.correo || '-') + '</p>';
+  }
+
+  function getTransferenciaText(){
+    return 'Banco: ' + (transferData.banco || '') + '\n' +
+           'Tipo de cuenta: ' + (transferData.tipo_cuenta || '') + '\n' +
+           'Número de cuenta: ' + (transferData.numero_cuenta || '') + '\n' +
+           'RUT: ' + (transferData.rut || '') + '\n' +
+           'Nombre: ' + (transferData.nombre || '') + '\n' +
+           'Correo: ' + (transferData.correo || '');
+  }
+
   var body=document.getElementById('body');
   var themeToggle=document.getElementById('themeToggle');
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
@@ -429,9 +445,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   mq.addEventListener && mq.addEventListener('change',function(e){if(!load('theme'))paintTheme(e.matches);});
   themeToggle.addEventListener('click',function(){var dark=!body.classList.contains('dark-mode');paintTheme(dark);store('theme',dark?'dark':'light');});
 
-  // ============================================================
-  // TAMAÑO DE LETRA
-  // ============================================================
   var FONT_STEPS=[0.875,1,1.125,1.25,1.5];
   var fontIndex=1;
   var savedFont=parseInt(load('fontIndex'),10);
@@ -448,23 +461,16 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   document.getElementById('fontReset').addEventListener('click',function(){applyFontSize(1);});
   applyFontSize(fontIndex);
 
-  // ============================================================
-  // VOLVER ARRIBA
-  // ============================================================
   var backToTop=document.getElementById('backToTop');
   window.addEventListener('scroll',function(){backToTop.classList.toggle('show',window.scrollY>300);});
   backToTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 
-  // ============================================================
-  // MODALES
-  // ============================================================
   var lastFocus=null, openModalEl=null;
   function openModal(modal,trigger){lastFocus=trigger;openModalEl=modal;modal.style.display='flex';document.body.style.overflow='hidden';modal.querySelector('[data-close]').focus();}
   function closeModal(){if(!openModalEl)return;openModalEl.style.display='none';openModalEl=null;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
   document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal();});m.querySelector('[data-close]').addEventListener('click',closeModal);});
   document.addEventListener('keydown',function(e){if(!openModalEl)return;if(e.key==='Escape')return closeModal();if(e.key==='Tab'){var f=openModalEl.querySelectorAll('button,a[href]');var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
-  // Botón transferencia (con retry)
   function bindTransferencia() {
     var transferenciaCard = document.getElementById('transferenciaCard');
     if (transferenciaCard) {
@@ -489,18 +495,18 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     var original=btn.innerHTML;
     btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(text);btn.innerHTML='✅ ¡Copiado!';showToast(okMsg);setTimeout(function(){btn.innerHTML=original;},2000);}catch(e){btn.innerHTML='⚠️ Error';showToast('⚠️ Error al copiar');setTimeout(function(){btn.innerHTML=original;},2500);}});
   }
-  setupCopy('copyData','Banco: Banco de Chile\nTipo de cuenta: Cuenta Vista\nNúmero de cuenta: 75225240\nRUT: 9.372.286-8\nNombre: Jorge Barrera\nCorreo: cuentas.altosdelraco@gmail.com','✅ Datos de transferencia copiados');
   setupCopy('copyZoomData','Enlace: https://jworg.zoom.us/j/83830674412\nID de reunión: 838 3067 4412\nCódigo de acceso: 306868','✅ Datos de Zoom copiados');
 
-  // ============================================================
-  // INICIO
-  // ============================================================
   document.getElementById('updatedDate').textContent=CONFIG.actualizado;
   document.getElementById('monthName').textContent=mesActual;
 
   cargarEventos().then(function(){
     refreshAll();
     cargarArchivos();
+    cargarTransferencia().then(function(){
+      renderTransferencia();
+      setupCopy('copyData', getTransferenciaText(), '✅ Datos de transferencia copiados');
+    });
   });
 
   setInterval(function(){
