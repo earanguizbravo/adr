@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 50%,#bae6fd 100%);
-  --card-bg:rgba(255,255,255,.95);
+  --card-bg:rgba(255,255,255,.97);
   --text:#0f172a;--text-sec:#475569;
   --accent:#0369a1;--accent-hover:#0284c7;
   --border:rgba(14,165,233,.15);
@@ -17,11 +17,14 @@
   --radius:20px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;overflow-x:hidden}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 .container{max-width:900px;margin:auto;padding:16px}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+/* LOGIN */
 .login-wrap{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
 .login-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 24px;width:100%;max-width:400px;animation:fadeInUp .5s ease;text-align:center}
 .login-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-hover));display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 20px;color:#fff;box-shadow:0 8px 24px rgba(3,105,161,.3)}
@@ -39,24 +42,56 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:24px;color:var(--text-sec);text-decoration:none;font-size:.9rem;font-weight:600}
 .back-link:hover{color:var(--accent)}
-.panel-header{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px;animation:fadeInUp .5s ease}
-.panel-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.panel-header h1{font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:10px}
-.admin-badge{display:flex;align-items:center;gap:8px;background:rgba(3,105,161,.1);padding:8px 14px;border-radius:12px;font-size:.85rem;color:var(--accent);font-weight:600}
+
+/* HEADER ADMIN */
+.admin-header{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px;position:sticky;top:16px;z-index:100;backdrop-filter:blur(12px);animation:fadeInUp .5s ease}
+.admin-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-header h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.admin-badge{display:flex;align-items:center;gap:8px;background:rgba(3,105,161,.1);padding:6px 12px;border-radius:12px;font-size:.8rem;color:var(--accent);font-weight:600}
 .admin-badge::before{content:'';width:8px;height:8px;background:var(--ok);border-radius:50%;animation:pulse 2s infinite}
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-.stat-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:16px;text-align:center;box-shadow:var(--shadow)}
-.stat-number{font-size:1.8rem;font-weight:700;color:var(--accent);margin-bottom:4px}
-.stat-label{font-size:.75rem;color:var(--text-sec);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.btn-logout{background:rgba(244,63,94,.1);color:var(--danger);border:none;padding:8px 14px;border-radius:12px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-logout:hover{background:var(--danger);color:#fff}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-card{background:rgba(3,105,161,.05);border-radius:14px;padding:12px 8px;text-align:center}
+.stat-number{font-size:1.5rem;font-weight:700;color:var(--accent);line-height:1}
+.stat-label{font-size:.7rem;color:var(--text-sec);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+
+/* TABS */
+.tabs-container{position:sticky;top:130px;z-index:99;background:var(--bg);padding:8px 0 12px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--card-bg);border-radius:16px;border:1px solid rgba(255,255,255,.6);box-shadow:var(--shadow);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:none;background:transparent;color:var(--text-sec);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .25s;white-space:nowrap;font-family:inherit}
+.tab:hover{background:rgba(3,105,161,.08);color:var(--accent)}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff;box-shadow:0 4px 12px rgba(3,105,161,.3)}
+.tab .tab-icon{font-size:1.1rem}
+@media(max-width:480px){
+  .tab{padding:10px 12px;font-size:.8rem}
+  .tab .tab-label{display:none}
+  .tab .tab-icon{font-size:1.3rem}
+}
+
+/* TAB CONTENT */
+.tab-content{display:none;animation:fadeInUp .4s ease}
+.tab-content.active{display:block}
+
+/* CARDS */
 .card{background:var(--card-bg);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px;animation:fadeInUp .5s ease}
-.card h2{font-size:1.1rem;color:var(--accent);margin-bottom:20px;display:flex;align-items:center;gap:10px;font-weight:700}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.card-header h2{font-size:1.1rem;color:var(--accent);display:flex;align-items:center;gap:10px;font-weight:700}
+.card-header .card-count{font-size:.8rem;color:var(--text-sec);background:rgba(3,105,161,.1);padding:4px 10px;border-radius:10px;font-weight:600}
 .form-grid{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:640px){.form-grid{grid-template-columns:1fr 1fr}}
 .form-grid .full{grid-column:1/-1}
+
+/* DROP ZONE */
 .drop-zone{border:2px dashed var(--border);border-radius:16px;padding:32px 20px;text-align:center;color:var(--text-sec);cursor:pointer;transition:all .25s;font-size:.95rem;background:rgba(255,255,255,.5)}
 .drop-zone:hover,.drop-zone.drag{border-color:var(--accent);background:rgba(3,105,161,.05);color:var(--accent);transform:scale(1.02)}
 .drop-zone strong{display:block;margin-bottom:8px;color:var(--text);font-size:1.05rem}
 .file-selected{margin-top:12px;font-size:.9rem;color:var(--ok);font-weight:600;display:none;padding:12px;background:rgba(16,185,129,.1);border-radius:12px}
+
+/* SEARCH */
 .search-bar{position:relative;margin-bottom:16px}
 .search-bar input{width:100%;border:1.5px solid var(--border);border-radius:14px;padding:12px 16px 12px 44px;font-size:.95rem;font-family:inherit;background:#fff;outline:none;transition:all .2s}
 .search-bar input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(3,105,161,.1)}
@@ -65,15 +100,17 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .filter-chips::-webkit-scrollbar{display:none}
 .chip{flex-shrink:0;padding:8px 16px;border-radius:20px;background:rgba(3,105,161,.1);color:var(--accent);font-size:.85rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;white-space:nowrap}
 .chip:hover,.chip.active{background:var(--accent);color:#fff}
-.doc-row{display:flex;align-items:center;gap:12px;padding:16px 6px;border-bottom:1px solid var(--border);transition:all .2s;animation:slideIn .3s ease}
+
+/* ROWS */
+.doc-row{display:flex;align-items:center;gap:12px;padding:14px 6px;border-bottom:1px solid var(--border);transition:all .2s;animation:slideIn .3s ease}
 .doc-row:last-child{border-bottom:none}
 .doc-row:hover{background:rgba(3,105,161,.03);border-radius:12px}
-.doc-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(3,105,161,.1),rgba(3,105,161,.2));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.doc-icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,rgba(3,105,161,.1),rgba(3,105,161,.2));display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
 .doc-info{flex:1;min-width:0}
-.doc-info strong{display:block;font-size:.95rem;font-weight:600;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc-info span{font-size:.8rem;color:var(--text-sec);display:block}
-.doc-actions{display:flex;gap:6px;flex-shrink:0}
-.btn-icon{width:40px;height:40px;border-radius:12px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .2s;background:transparent}
+.doc-info strong{display:block;font-size:.92rem;font-weight:600;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-info span{font-size:.78rem;color:var(--text-sec);display:block}
+.doc-actions{display:flex;gap:5px;flex-shrink:0}
+.btn-icon{width:38px;height:38px;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;background:transparent}
 .btn-view{background:rgba(3,105,161,.1);color:var(--accent)}
 .btn-view:hover{background:rgba(3,105,161,.2)}
 .btn-edit{background:rgba(245,158,11,.1);color:var(--warning)}
@@ -84,24 +121,22 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .btn-copy:hover{background:rgba(16,185,129,.2)}
 .btn-share{background:rgba(37,211,102,.1);color:#25d366}
 .btn-share:hover{background:rgba(37,211,102,.2)}
-.empty{text-align:center;color:var(--text-sec);padding:30px 20px;font-size:.95rem}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card-bg);border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.08);display:flex;justify-content:space-around;padding:8px 0;z-index:100;backdrop-filter:blur(10px)}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;color:var(--text-sec);text-decoration:none;font-size:.75rem;font-weight:600;transition:all .2s;border:none;background:none;cursor:pointer}
-.nav-item:hover,.nav-item.active{color:var(--accent)}
-.nav-item .icon{font-size:1.4rem}
-.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:14px 24px;border-radius:16px;z-index:1001;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s ease;box-shadow:0 8px 24px rgba(3,105,161,.3);max-width:90%;text-align:center}
+.empty{text-align:center;color:var(--text-sec);padding:40px 20px;font-size:.95rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:14px 24px;border-radius:16px;z-index:1001;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s ease;box-shadow:0 8px 24px rgba(3,105,161,.3);max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{background:var(--danger)}
 .toast.success{background:var(--ok)}
+
 .hidden{display:none!important}
+
 @media(max-width:480px){
   .container{padding:12px}
-  .card{padding:20px}
-  .stats-grid{grid-template-columns:repeat(3,1fr);gap:8px}
-  .stat-card{padding:12px}
-  .stat-number{font-size:1.4rem}
-  .doc-row{padding:12px 6px}
-  .doc-icon{width:44px;height:44px}
+  .card{padding:18px}
+  .stat-number{font-size:1.3rem}
+  .doc-row{padding:10px 6px}
+  .doc-icon{width:42px;height:42px}
 }
 </style>
 </head>
@@ -126,231 +161,263 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
 <!-- PANEL -->
 <div id="panelView" class="container hidden">
-  <div class="panel-header">
-    <div class="panel-header-top">
+  
+  <!-- HEADER STICKY -->
+  <div class="admin-header">
+    <div class="admin-header-top">
       <h1>🛠️ Panel Admin</h1>
-      <div class="admin-badge" id="adminEmail">admin</div>
-    </div>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-number" id="statTotal">0</div>
-      <div class="stat-label">Total Docs</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-number" id="statMensual">0</div>
-      <div class="stat-label">Del Mes</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-number" id="statGeneral">0</div>
-      <div class="stat-label">Generales</div>
-    </div>
-  </div>
-
-  <!-- ANUNCIOS -->
-  <div class="card">
-    <h2>📢 Anuncios de la Semana</h2>
-    <form id="anuncioForm">
-      <div class="form-grid">
-        <div class="field full">
-          <label>Título *</label>
-          <input type="text" id="anuncioTitulo" placeholder="Ej: Reunión especial este sábado" required>
-        </div>
-        <div class="field full">
-          <label>Mensaje *</label>
-          <textarea id="anuncioMensaje" placeholder="Ej: Este sábado la reunión será a las 17:00 en el Salón del Reino..." required></textarea>
-        </div>
-        <div class="field">
-          <label>Tipo</label>
-          <select id="anuncioTipo">
-            <option value="info">ℹ️ Información</option>
-            <option value="urgente">🚨 Urgente</option>
-            <option value="exito">✅ Éxito / Agradecimiento</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Estado</label>
-          <select id="anuncioActivo">
-            <option value="true">✅ Activo</option>
-            <option value="false">⏸️ Pausado</option>
-          </select>
-        </div>
-        <div class="full">
-          <button type="submit" class="btn btn-primary" id="anuncioBtn">➕ Publicar anuncio</button>
-        </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="admin-badge" id="adminEmail">admin</div>
+        <button class="btn-logout" id="logoutBtn">🚪 Salir</button>
       </div>
-    </form>
-    <div id="anunciosList" style="margin-top:24px">
-      <p class="empty">Cargando anuncios...</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number" id="statTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statMensual">0</div>
+        <div class="stat-label">Del mes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statGeneral">0</div>
+        <div class="stat-label">Generales</div>
+      </div>
     </div>
   </div>
 
-  <!-- SUBIR PDF -->
-  <div class="card">
-    <h2>📤 Subir nuevo PDF</h2>
-    <form id="uploadForm">
-      <div class="drop-zone" id="dropZone">
-        <strong>📄 Toca aquí o arrastra el PDF</strong>
-        Solo archivos PDF
-        <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
-        <div class="file-selected" id="fileSelected"></div>
-      </div>
-      <div class="form-grid" style="margin-top:20px">
-        <div class="field full">
-          <label>Icono *</label>
-          <select id="icono" required>
-            <option value="📄">📄 Documento genérico</option>
-            <option value="🗓️">🗓️ Calendario / Programa</option>
-            <option value="🎤">🎤 Privilegios / Audio</option>
-            <option value="📢">📢 Discursos / Anuncios</option>
-            <option value="💬">💬 Puntos / Estudio</option>
-            <option value="🗺️">🗺️ Mapa / Zonas</option>
-            <option value="👥">👥 Grupos / Equipos</option>
-            <option value="💳">💳 Transferencia / Finanzas</option>
-            <option value="📚">📚 Biblioteca / Estudio</option>
-            <option value="🎵">🎵 Música / Cantos</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label>Nombre del documento *</label>
-          <input type="text" id="nombre" placeholder="Ej: Programa de predicación" required>
-        </div>
-        <div class="field full">
-          <label>Descripción</label>
-          <input type="text" id="descripcion" placeholder="Ej: Fechas y territorios · PDF">
-        </div>
-        <div class="field">
-          <label>Categoría *</label>
-          <select id="categoria" required>
-            <option value="mensual">📁 Archivos del mes</option>
-            <option value="general">📚 Archivos generales</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Mes</label>
-          <select id="mes">
-            <option value="">— (solo si es mensual)</option>
-            <option>Enero</option><option>Febrero</option><option>Marzo</option>
-            <option>Abril</option><option>Mayo</option><option>Junio</option>
-            <option>Julio</option><option>Agosto</option><option>Septiembre</option>
-            <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
-          </select>
-        </div>
-        <div class="full">
-          <button type="submit" class="btn btn-primary" id="uploadBtn">⬆️ Subir y publicar</button>
-        </div>
-      </div>
-    </form>
-  </div>
-
-  <!-- LISTA DOCUMENTOS -->
-  <div class="card">
-    <h2>🗂️ Documentos publicados</h2>
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Buscar documentos...">
-    </div>
-    <div class="filter-chips">
-      <button class="chip active" data-filter="all">📋 Todos</button>
-      <button class="chip" data-filter="mensual">📁 Del mes</button>
-      <button class="chip" data-filter="general">📚 Generales</button>
-    </div>
-    <div id="docList"><p class="empty">Cargando...</p></div>
-  </div>
-
-  <!-- GESTIONAR EVENTOS -->
-  <div class="card">
-    <h2>📅 Gestionar Eventos</h2>
-    <form id="eventoForm">
-      <div class="form-grid">
-        <div class="field full">
-          <label>Título del evento *</label>
-          <input type="text" id="eventoTitulo" placeholder="Ej: Visita del superintendente" required>
-        </div>
-        <div class="field">
-          <label>Fecha inicio *</label>
-          <input type="date" id="eventoStart" required>
-        </div>
-        <div class="field">
-          <label>Fecha fin (opcional)</label>
-          <input type="date" id="eventoEnd">
-        </div>
-        <div class="field full">
-          <label>Descripción</label>
-          <input type="text" id="eventoTexto" placeholder="Ej: mar, 29 de dic de 2026 – dom, 3 de ene de 2027">
-        </div>
-        <div class="field full">
-          <label>Lugar</label>
-          <input type="text" id="eventoLugar" placeholder="Ej: Altos del Raco - Puente Alto">
-        </div>
-        <div class="full">
-          <button type="submit" class="btn btn-primary" id="eventoBtn">➕ Agregar evento</button>
-        </div>
-      </div>
-    </form>
-    <div id="eventosList" style="margin-top:24px">
-      <p class="empty">Cargando eventos...</p>
+  <!-- TABS -->
+  <div class="tabs-container">
+    <div class="tabs" id="tabsNav">
+      <button class="tab active" data-tab="anuncios">
+        <span class="tab-icon">📢</span>
+        <span class="tab-label">Anuncios</span>
+      </button>
+      <button class="tab" data-tab="subir">
+        <span class="tab-icon">📤</span>
+        <span class="tab-label">Subir PDF</span>
+      </button>
+      <button class="tab" data-tab="documentos">
+        <span class="tab-icon">🗂️</span>
+        <span class="tab-label">Documentos</span>
+      </button>
+      <button class="tab" data-tab="eventos">
+        <span class="tab-icon">📅</span>
+        <span class="tab-label">Eventos</span>
+      </button>
+      <button class="tab" data-tab="config">
+        <span class="tab-icon">💳</span>
+        <span class="tab-label">Config</span>
+      </button>
     </div>
   </div>
 
-  <!-- DATOS DE TRANSFERENCIA -->
-  <div class="card">
-    <h2>💳 Datos de Transferencia</h2>
-    <form id="transferenciaForm">
-      <div class="form-grid">
-        <div class="field">
-          <label>Banco *</label>
-          <input type="text" id="confBanco" required>
-        </div>
-        <div class="field">
-          <label>Tipo de cuenta *</label>
-          <input type="text" id="confTipoCuenta" required>
-        </div>
-        <div class="field">
-          <label>Número de cuenta *</label>
-          <input type="text" id="confNumeroCuenta" required>
-        </div>
-        <div class="field">
-          <label>RUT *</label>
-          <input type="text" id="confRut" required>
-        </div>
-        <div class="field">
-          <label>Nombre *</label>
-          <input type="text" id="confNombre" required>
-        </div>
-        <div class="field">
-          <label>Correo *</label>
-          <input type="email" id="confCorreo" required>
-        </div>
-        <div class="full">
-          <button type="submit" class="btn btn-primary" id="transferenciaBtn">💾 Guardar cambios</button>
-        </div>
+  <!-- TAB: ANUNCIOS -->
+  <div class="tab-content active" id="tab-anuncios">
+    <div class="card">
+      <div class="card-header">
+        <h2>📢 Anuncios de la Semana</h2>
+        <span class="card-count" id="anunciosCount">0</span>
       </div>
-    </form>
+      <form id="anuncioForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Título *</label>
+            <input type="text" id="anuncioTitulo" placeholder="Ej: Reunión especial este sábado" required>
+          </div>
+          <div class="field full">
+            <label>Mensaje *</label>
+            <textarea id="anuncioMensaje" placeholder="Ej: Este sábado la reunión será a las 17:00..." required></textarea>
+          </div>
+          <div class="field">
+            <label>Tipo</label>
+            <select id="anuncioTipo">
+              <option value="info">ℹ️ Información</option>
+              <option value="urgente">🚨 Urgente</option>
+              <option value="exito">✅ Éxito / Agradecimiento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Estado</label>
+            <select id="anuncioActivo">
+              <option value="true">✅ Activo</option>
+              <option value="false">⏸️ Pausado</option>
+            </select>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" id="anuncioBtn">➕ Publicar anuncio</button>
+          </div>
+        </div>
+      </form>
+      <div id="anunciosList" style="margin-top:24px">
+        <p class="empty">Cargando anuncios...</p>
+      </div>
+    </div>
   </div>
+
+  <!-- TAB: SUBIR PDF -->
+  <div class="tab-content" id="tab-subir">
+    <div class="card">
+      <div class="card-header">
+        <h2>📤 Subir nuevo PDF</h2>
+      </div>
+      <form id="uploadForm">
+        <div class="drop-zone" id="dropZone">
+          <strong>📄 Toca aquí o arrastra el PDF</strong>
+          Solo archivos PDF
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+          <div class="file-selected" id="fileSelected"></div>
+        </div>
+        <div class="form-grid" style="margin-top:20px">
+          <div class="field full">
+            <label>Icono *</label>
+            <select id="icono" required>
+              <option value="📄">📄 Documento genérico</option>
+              <option value="🗓️">🗓️ Calendario / Programa</option>
+              <option value="🎤">🎤 Privilegios / Audio</option>
+              <option value="📢">📢 Discursos / Anuncios</option>
+              <option value="💬">💬 Puntos / Estudio</option>
+              <option value="🗺️">🗺️ Mapa / Zonas</option>
+              <option value="👥">👥 Grupos / Equipos</option>
+              <option value="💳">💳 Transferencia / Finanzas</option>
+              <option value="📚">📚 Biblioteca / Estudio</option>
+              <option value="🎵">🎵 Música / Cantos</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Nombre del documento *</label>
+            <input type="text" id="nombre" placeholder="Ej: Programa de predicación" required>
+          </div>
+          <div class="field full">
+            <label>Descripción</label>
+            <input type="text" id="descripcion" placeholder="Ej: Fechas y territorios · PDF">
+          </div>
+          <div class="field">
+            <label>Categoría *</label>
+            <select id="categoria" required>
+              <option value="mensual">📁 Archivos del mes</option>
+              <option value="general">📚 Archivos generales</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mes</label>
+            <select id="mes">
+              <option value="">— (solo si es mensual)</option>
+              <option>Enero</option><option>Febrero</option><option>Marzo</option>
+              <option>Abril</option><option>Mayo</option><option>Junio</option>
+              <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+              <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+            </select>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" id="uploadBtn">⬆️ Subir y publicar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB: DOCUMENTOS -->
+  <div class="tab-content" id="tab-documentos">
+    <div class="card">
+      <div class="card-header">
+        <h2>🗂️ Documentos publicados</h2>
+        <span class="card-count" id="docsCount">0</span>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Buscar documentos...">
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" data-filter="all">📋 Todos</button>
+        <button class="chip" data-filter="mensual">📁 Del mes</button>
+        <button class="chip" data-filter="general">📚 Generales</button>
+      </div>
+      <div id="docList"><p class="empty">Cargando...</p></div>
+    </div>
+  </div>
+
+  <!-- TAB: EVENTOS -->
+  <div class="tab-content" id="tab-eventos">
+    <div class="card">
+      <div class="card-header">
+        <h2>📅 Gestionar Eventos</h2>
+        <span class="card-count" id="eventosCount">0</span>
+      </div>
+      <form id="eventoForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Título del evento *</label>
+            <input type="text" id="eventoTitulo" placeholder="Ej: Visita del superintendente" required>
+          </div>
+          <div class="field">
+            <label>Fecha inicio *</label>
+            <input type="date" id="eventoStart" required>
+          </div>
+          <div class="field">
+            <label>Fecha fin (opcional)</label>
+            <input type="date" id="eventoEnd">
+          </div>
+          <div class="field full">
+            <label>Descripción</label>
+            <input type="text" id="eventoTexto" placeholder="Ej: mar, 29 de dic de 2026 – dom, 3 de ene de 2027">
+          </div>
+          <div class="field full">
+            <label>Lugar</label>
+            <input type="text" id="eventoLugar" placeholder="Ej: Altos del Raco - Puente Alto">
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" id="eventoBtn">➕ Agregar evento</button>
+          </div>
+        </div>
+      </form>
+      <div id="eventosList" style="margin-top:24px">
+        <p class="empty">Cargando eventos...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: CONFIGURACIÓN -->
+  <div class="tab-content" id="tab-config">
+    <div class="card">
+      <div class="card-header">
+        <h2>💳 Datos de Transferencia</h2>
+      </div>
+      <form id="transferenciaForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>Banco *</label>
+            <input type="text" id="confBanco" required>
+          </div>
+          <div class="field">
+            <label>Tipo de cuenta *</label>
+            <input type="text" id="confTipoCuenta" required>
+          </div>
+          <div class="field">
+            <label>Número de cuenta *</label>
+            <input type="text" id="confNumeroCuenta" required>
+          </div>
+          <div class="field">
+            <label>RUT *</label>
+            <input type="text" id="confRut" required>
+          </div>
+          <div class="field">
+            <label>Nombre *</label>
+            <input type="text" id="confNombre" required>
+          </div>
+          <div class="field">
+            <label>Correo *</label>
+            <input type="email" id="confCorreo" required>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" id="transferenciaBtn">💾 Guardar cambios</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </div>
-
-<!-- BOTTOM NAV -->
-<nav class="bottom-nav" id="bottomNav" style="display:none">
-  <button class="nav-item active" onclick="scrollToSection('anuncioForm')">
-    <span class="icon">📢</span><span>Anuncios</span>
-  </button>
-  <button class="nav-item" onclick="scrollToSection('uploadForm')">
-    <span class="icon">📤</span><span>Subir</span>
-  </button>
-  <button class="nav-item" onclick="scrollToSection('docList')">
-    <span class="icon">📋</span><span>Lista</span>
-  </button>
-  <button class="nav-item" onclick="scrollToSection('eventoForm')">
-    <span class="icon">📅</span><span>Eventos</span>
-  </button>
-  <button class="nav-item" onclick="scrollToSection('transferenciaForm')">
-    <span class="icon">💳</span><span>Transfer</span>
-  </button>
-  <button class="nav-item" onclick="handleLogout()">
-    <span class="icon">🚪</span><span>Salir</span>
-  </button>
-</nav>
 
 <div class="toast" id="toast"></div>
 
@@ -376,9 +443,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
   const passInput = document.getElementById('pass');
   const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
   const toastEl = document.getElementById('toast');
   const docList = document.getElementById('docList');
-  const bottomNav = document.getElementById('bottomNav');
   const adminEmailEl = document.getElementById('adminEmail');
   const searchInput = document.getElementById('searchInput');
   const filterChips = document.querySelectorAll('.chip');
@@ -411,18 +478,37 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => toastEl.classList.remove('show'), 3000);
   }
 
+  // ============================================================
+  // SISTEMA DE TABS
+  // ============================================================
+  const tabs = document.querySelectorAll('.tab');
+  const tabContents = document.querySelectorAll('.tab-content');
+  
+  function switchTab(tabName) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+    tabContents.forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabName));
+    sessionStorage.setItem('adminTab', tabName);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  // Restaurar tab activo al recargar
+  const savedTab = sessionStorage.getItem('adminTab');
+  if (savedTab) switchTab(savedTab);
+
   async function refreshView() {
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
       loginView.classList.add('hidden');
       panelView.classList.remove('hidden');
-      bottomNav.style.display = 'flex';
       adminEmailEl.textContent = session.user.email;
       await Promise.all([loadDocs(), loadEventos(), loadConfig(), loadAnuncios()]);
     } else {
       loginView.classList.remove('hidden');
       panelView.classList.add('hidden');
-      bottomNav.style.display = 'none';
     }
   }
 
@@ -453,12 +539,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  window.handleLogout = async () => {
+  logoutBtn.addEventListener('click', async () => {
     if (confirm('¿Cerrar sesión?')) {
       await supabase.auth.signOut();
       toast('🚪 Sesión cerrada');
     }
-  };
+  });
 
   // ============================================================
   // ANUNCIOS
@@ -478,6 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     allAnuncios = data || [];
+    document.getElementById('anunciosCount').textContent = allAnuncios.length;
 
     if (allAnuncios.length === 0) {
       anunciosList.innerHTML = '<p class="empty">📭 No hay anuncios. Publica el primero arriba.</p>';
@@ -550,8 +637,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('anuncioTipo').value = an.tipo;
     document.getElementById('anuncioActivo').value = an.activo ? 'true' : 'false';
     anuncioBtn.textContent = '💾 Guardar cambios';
-    scrollToSection('anuncioForm');
     document.getElementById('anuncioTitulo').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function deleteAnuncio(id, rowEl) {
@@ -590,6 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('statTotal').textContent = allDocs.length;
     document.getElementById('statMensual').textContent = allDocs.filter(d => d.categoria === 'mensual').length;
     document.getElementById('statGeneral').textContent = allDocs.filter(d => d.categoria === 'general').length;
+    document.getElementById('docsCount').textContent = allDocs.length;
   }
 
   function renderDocs() {
@@ -665,7 +753,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('uploadBtn').textContent = '💾 Guardar cambios';
     editingDocId = doc.id;
     editingDocUrl = doc.url;
-    scrollToSection('uploadForm');
+    switchTab('subir');
   }
 
   async function deleteDoc(id, rowEl) {
@@ -783,6 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
       editingDocId = null;
       editingDocUrl = null;
       await loadDocs();
+      switchTab('documentos');
     } catch (err) {
       toast('❌ Error: ' + err.message, 'error');
     } finally {
@@ -808,6 +897,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     allEventos = data || [];
+    document.getElementById('eventosCount').textContent = allEventos.length;
 
     if (allEventos.length === 0) {
       eventosList.innerHTML = '<p class="empty">📭 No hay eventos. Agrega el primero arriba.</p>';
@@ -885,8 +975,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('eventoTexto').value = ev.texto || '';
     document.getElementById('eventoLugar').value = ev.lugar || '';
     eventoBtn.textContent = '💾 Guardar cambios';
-    scrollToSection('eventoForm');
     document.getElementById('eventoTitulo').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function deleteEvento(id, rowEl) {
@@ -903,7 +993,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ============================================================
-  // CONFIGURACIÓN (DATOS DE TRANSFERENCIA)
+  // CONFIGURACIÓN
   // ============================================================
   const transferenciaForm = document.getElementById('transferenciaForm');
   const transferenciaBtn = document.getElementById('transferenciaBtn');
@@ -968,11 +1058,6 @@ document.addEventListener('DOMContentLoaded', () => {
       toast('✅ Datos de transferencia actualizados');
     }
   });
-
-  window.scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   refreshView();
 });
