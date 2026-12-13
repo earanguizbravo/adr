@@ -96,25 +96,80 @@ button.card{cursor:pointer}
 .btn-whatsapp:hover svg path{stroke:#fff}
 .dark-mode .btn-whatsapp{color:#4ade80}
 
-/* Anuncios */
-.anuncios-container{display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(20px,4vw,40px)}
-.anuncio-card{
-  background:var(--card-bg);border-radius:var(--border-radius);
-  padding:clamp(16px,3vw,24px);border-left:5px solid var(--anuncio-info);
-  box-shadow:var(--shadow);animation:fadeInUp .5s ease;
-  border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px);
-  position:relative;overflow:hidden;
+/* ✅ Anuncios destacados (banner full-width) */
+.anuncios-container{
+  display:flex;flex-direction:column;gap:16px;
+  margin-bottom:clamp(24px,5vw,48px);
 }
-.anuncio-card.urgente{border-left-color:var(--anuncio-urgente)}
-.anuncio-card.exito{border-left-color:var(--anuncio-exito)}
-.anuncio-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.anuncio-titulo{font-size:clamp(1rem,3vw,1.15rem);font-weight:700;color:var(--text-primary);flex:1}
-.anuncio-tipo{font-size:.75rem;padding:4px 10px;border-radius:12px;font-weight:600;color:#fff}
+.anuncio-card{
+  display:flex;gap:clamp(14px,3vw,20px);align-items:flex-start;
+  padding:clamp(18px,3vw,26px) clamp(20px,4vw,30px);
+  border-radius:var(--border-radius);
+  border-left:6px solid var(--anuncio-info);
+  box-shadow:0 8px 32px rgba(3,105,161,.12);
+  animation:fadeInUp .5s ease;
+  position:relative;overflow:hidden;
+  backdrop-filter:blur(12px);
+  transition:transform .3s ease, box-shadow .3s ease;
+}
+.anuncio-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(3,105,161,.18);
+}
+.anuncio-card.info{
+  background:linear-gradient(135deg, rgba(3,105,161,.08) 0%, rgba(2,132,199,.04) 100%);
+  border:1px solid rgba(3,105,161,.2);
+}
+.anuncio-card.urgente{
+  background:linear-gradient(135deg, rgba(220,38,38,.1) 0%, rgba(220,38,38,.04) 100%);
+  border:1px solid rgba(220,38,38,.25);
+  border-left-color:var(--anuncio-urgente);
+  box-shadow:0 8px 32px rgba(220,38,38,.15);
+}
+.anuncio-card.exito{
+  background:linear-gradient(135deg, rgba(22,163,74,.08) 0%, rgba(22,163,74,.04) 100%);
+  border:1px solid rgba(22,163,74,.2);
+  border-left-color:var(--anuncio-exito);
+  box-shadow:0 8px 32px rgba(22,163,74,.12);
+}
+.anuncio-icono{
+  font-size:clamp(1.8rem,4vw,2.4rem);
+  flex-shrink:0;
+  line-height:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.1));
+}
+.anuncio-contenido{flex:1;min-width:0}
+.anuncio-header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:8px;flex-wrap:wrap;
+}
+.anuncio-titulo{
+  font-size:clamp(1.05rem,3vw,1.25rem);
+  font-weight:700;color:var(--text-primary);
+  line-height:1.3;
+}
+.anuncio-tipo{
+  font-size:.7rem;padding:4px 10px;border-radius:20px;
+  font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;
+  flex-shrink:0;
+}
 .anuncio-tipo.info{background:var(--anuncio-info)}
 .anuncio-tipo.urgente{background:var(--anuncio-urgente);animation:pulse 1.5s infinite}
 .anuncio-tipo.exito{background:var(--anuncio-exito)}
-.anuncio-mensaje{font-size:clamp(.9rem,2.5vw,1rem);color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
-.anuncio-fecha{font-size:.75rem;color:var(--text-secondary);opacity:.7}
+.anuncio-mensaje{
+  font-size:clamp(.92rem,2.5vw,1.02rem);
+  color:var(--text-secondary);line-height:1.65;
+  margin-bottom:10px;
+}
+.anuncio-fecha{
+  font-size:.72rem;color:var(--text-secondary);opacity:.65;
+  display:flex;align-items:center;gap:4px;
+}
+.anuncio-fecha::before{content:'🕐';font-size:.8rem}
+
+.dark-mode .anuncio-card.info{background:linear-gradient(135deg, rgba(56,189,248,.12) 0%, rgba(56,189,248,.05) 100%);border-color:rgba(56,189,248,.3)}
+.dark-mode .anuncio-card.urgente{background:linear-gradient(135deg, rgba(248,113,113,.15) 0%, rgba(248,113,113,.06) 100%);border-color:rgba(248,113,113,.35)}
+.dark-mode .anuncio-card.exito{background:linear-gradient(135deg, rgba(74,222,128,.12) 0%, rgba(74,222,128,.05) 100%);border-color:rgba(74,222,128,.3)}
 
 .events-compact{display:flex;gap:12px;overflow-x:auto;padding:10px 5px 15px;margin-bottom:30px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .event-chip{flex:0 0 auto;background:var(--event-chip-bg);padding:12px 16px;border-radius:15px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px rgba(14,165,233,.08);scroll-snap-align:start;min-width:220px;max-width:360px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);transition:all .3s ease}
@@ -162,6 +217,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   body{padding:15px 10px}
   .card{padding:18px 15px}
   .modal-content{padding:20px 15px;width:95%}
+  .anuncio-card{flex-direction:column;gap:10px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -190,7 +246,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
     </div>
   </div>
 
-  <!-- ANUNCIOS DE LA SEMANA -->
+  <!-- ANUNCIOS DESTACADOS -->
   <div id="anunciosContainer" class="anuncios-container"></div>
 
   <h2>📅 Próximos Eventos</h2>
@@ -314,7 +370,7 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   var anunciosActivos = [];
 
   // ============================================================
-  // ANUNCIOS
+  // ANUNCIOS DESTACADOS
   // ============================================================
   async function cargarAnuncios(){
     if(!sb){
@@ -348,12 +404,15 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
       var card = document.createElement('div');
       card.className = 'anuncio-card ' + (an.tipo || 'info');
       card.innerHTML = 
-        '<div class="anuncio-header">' +
-          '<span class="anuncio-titulo">' + tipoIcon + ' ' + an.titulo + '</span>' +
-          '<span class="anuncio-tipo ' + (an.tipo || 'info') + '">' + tipoLabel + '</span>' +
-        '</div>' +
-        '<div class="anuncio-mensaje">' + an.mensaje + '</div>' +
-        '<div class="anuncio-fecha">Publicado el ' + new Date(an.created_at).toLocaleDateString('es-CL', {day:'numeric',month:'long',year:'numeric'}) + '</div>';
+        '<div class="anuncio-icono">' + tipoIcon + '</div>' +
+        '<div class="anuncio-contenido">' +
+          '<div class="anuncio-header">' +
+            '<span class="anuncio-titulo">' + an.titulo + '</span>' +
+            '<span class="anuncio-tipo ' + (an.tipo || 'info') + '">' + tipoLabel + '</span>' +
+          '</div>' +
+          '<div class="anuncio-mensaje">' + an.mensaje + '</div>' +
+          '<div class="anuncio-fecha">Publicado el ' + new Date(an.created_at).toLocaleDateString('es-CL', {day:'numeric',month:'long',year:'numeric'}) + '</div>' +
+        '</div>';
       container.appendChild(card);
     });
   }
