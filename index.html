@@ -102,19 +102,19 @@ button.card{cursor:pointer}
   margin-bottom:clamp(24px,5vw,48px);
 }
 .anuncio-card{
-  display:flex;gap:clamp(14px,3vw,20px);align-items:flex-start;
-  padding:clamp(18px,3vw,26px) clamp(20px,4vw,30px);
+  display:flex;gap:clamp(12px,2.5vw,18px);align-items:center;
+  padding:clamp(16px,3vw,24px) clamp(18px,3.5vw,28px);
   border-radius:var(--border-radius);
-  border-left:6px solid var(--anuncio-info);
-  box-shadow:0 8px 32px rgba(3,105,161,.12);
+  border-left:5px solid var(--anuncio-info);
+  box-shadow:0 6px 24px rgba(3,105,161,.1);
   animation:fadeInUp .5s ease;
   position:relative;overflow:hidden;
   backdrop-filter:blur(12px);
   transition:transform .3s ease, box-shadow .3s ease;
 }
 .anuncio-card:hover{
-  transform:translateY(-3px);
-  box-shadow:0 12px 40px rgba(3,105,161,.18);
+  transform:translateY(-2px);
+  box-shadow:0 10px 32px rgba(3,105,161,.15);
 }
 .anuncio-card.info{
   background:linear-gradient(135deg, rgba(3,105,161,.08) 0%, rgba(2,132,199,.04) 100%);
@@ -124,29 +124,28 @@ button.card{cursor:pointer}
   background:linear-gradient(135deg, rgba(220,38,38,.1) 0%, rgba(220,38,38,.04) 100%);
   border:1px solid rgba(220,38,38,.25);
   border-left-color:var(--anuncio-urgente);
-  box-shadow:0 8px 32px rgba(220,38,38,.15);
+  box-shadow:0 6px 24px rgba(220,38,38,.12);
 }
 .anuncio-card.exito{
   background:linear-gradient(135deg, rgba(22,163,74,.08) 0%, rgba(22,163,74,.04) 100%);
   border:1px solid rgba(22,163,74,.2);
   border-left-color:var(--anuncio-exito);
-  box-shadow:0 8px 32px rgba(22,163,74,.12);
+  box-shadow:0 6px 24px rgba(22,163,74,.1);
 }
 .anuncio-icono{
-  font-size:clamp(1.8rem,4vw,2.4rem);
+  font-size:clamp(1.3rem,3vw,1.6rem);
   flex-shrink:0;
   line-height:1;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.1));
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.1));
 }
 .anuncio-contenido{flex:1;min-width:0}
 .anuncio-header{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;margin-bottom:8px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;
 }
 .anuncio-titulo{
-  font-size:clamp(1.05rem,3vw,1.25rem);
+  font-size:clamp(1rem,2.8vw,1.2rem);
   font-weight:700;color:var(--text-primary);
-  line-height:1.3;
+  line-height:1.3;flex:1;
 }
 .anuncio-tipo{
   font-size:.7rem;padding:4px 10px;border-radius:20px;
@@ -157,15 +156,15 @@ button.card{cursor:pointer}
 .anuncio-tipo.urgente{background:var(--anuncio-urgente);animation:pulse 1.5s infinite}
 .anuncio-tipo.exito{background:var(--anuncio-exito)}
 .anuncio-mensaje{
-  font-size:clamp(.92rem,2.5vw,1.02rem);
-  color:var(--text-secondary);line-height:1.65;
-  margin-bottom:10px;
+  font-size:clamp(.9rem,2.4vw,1rem);
+  color:var(--text-secondary);line-height:1.6;
+  margin-bottom:8px;
 }
 .anuncio-fecha{
   font-size:.72rem;color:var(--text-secondary);opacity:.65;
   display:flex;align-items:center;gap:4px;
 }
-.anuncio-fecha::before{content:'🕐';font-size:.8rem}
+.anuncio-fecha::before{content:'🕐';font-size:.75rem}
 
 .dark-mode .anuncio-card.info{background:linear-gradient(135deg, rgba(56,189,248,.12) 0%, rgba(56,189,248,.05) 100%);border-color:rgba(56,189,248,.3)}
 .dark-mode .anuncio-card.urgente{background:linear-gradient(135deg, rgba(248,113,113,.15) 0%, rgba(248,113,113,.06) 100%);border-color:rgba(248,113,113,.35)}
@@ -217,7 +216,6 @@ footer{text-align:center;margin-top:clamp(40px,6vw,60px);padding:25px 20px;font-
   body{padding:15px 10px}
   .card{padding:18px 15px}
   .modal-content{padding:20px 15px;width:95%}
-  .anuncio-card{flex-direction:column;gap:10px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
